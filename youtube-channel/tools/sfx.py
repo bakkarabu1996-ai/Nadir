@@ -5,7 +5,7 @@ from pathlib import Path
 import numpy as np
 import soundfile as sf
 
-SR = 44100
+SR = 48000  # YouTube recommends 48 kHz
 
 
 def _lp(x, a):

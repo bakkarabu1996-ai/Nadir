@@ -216,7 +216,6 @@ const SceneShell: React.FC<{ scene: Scene; index: number }> = ({ scene, index })
   return (
     <AbsoluteFill style={{ opacity }}>
       {scene.audio ? <Audio src={staticFile(scene.audio)} /> : null}
-      {index > 0 && scene.section ? <Audio src={staticFile("sfx/whoosh.wav")} volume={0.2} /> : null}
       <AbsoluteFill
         style={{
           transform: `translateX(${drift}px) translateY(${(1 - enter) * 30}px) scale(${push * (0.96 + 0.04 * enter)})`,
@@ -258,7 +257,14 @@ export const Episode: React.FC<{ data: EpisodeData }> = ({ data }) => {
   return (
     <AbsoluteFill>
       <Background />
+      {/* Preview audio only: the final render is muted and tools/mix.py builds the
+          real soundtrack (ducking, loudness, 48 kHz) from the same timeline. */}
       {data.music ? <Audio src={staticFile(data.music)} volume={0.12} /> : null}
+      {(data.sfx ?? []).map((c, i) => (
+        <Sequence key={`sfx${i}`} from={c.frame} durationInFrames={45}>
+          <Audio src={staticFile(c.file)} volume={c.volume} />
+        </Sequence>
+      ))}
       {data.scenes.map((s, i) => {
         const from = start;
         start += s.frames;

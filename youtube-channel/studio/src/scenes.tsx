@@ -1,5 +1,5 @@
 import React from "react";
-import { AbsoluteFill, Audio, Img, Sequence, interpolate, random, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, Img, interpolate, random, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { C, SANS, SERIF } from "./theme";
 import type { Scene } from "./types";
 
@@ -326,7 +326,7 @@ const Cursor: React.FC<{ x: number; y: number; click: number }> = ({ x, y, click
   </>
 );
 
-const Screen: React.FC<{ image: string; focus?: [number, number, number, number]; label?: string; frames: number; aspect?: number }> = ({ image, focus, label, frames, aspect = 16 / 9 }) => {
+const Screen: React.FC<{ image: string; focus?: [number, number, number, number]; label?: string; frames: number; aspect?: number; clickAt?: number }> = ({ image, focus, label, frames, aspect = 16 / 9, clickAt: clickAtProp }) => {
   const f = useCurrentFrame();
   const maxW = 1640, maxH = 820;
   let W = maxW, H = Math.round(maxW / aspect);
@@ -345,7 +345,8 @@ const Screen: React.FC<{ image: string; focus?: [number, number, number, number]
   const box = focus ? interpolate(f, [zoomStart + 20, zoomStart + 34], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) : 0;
   const s = useSpring(0, 20);
   // cursor glides from lower right to the focus point, then clicks
-  const clickAt = Math.max(16, zoomStart - 8);
+  // the click frame comes from make_episode.py (which also places the click sound in the final mix)
+  const clickAt = clickAtProp ?? Math.max(16, zoomStart - 8);
   const ct = interpolate(f, [6, clickAt], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   const ce = 1 - Math.pow(1 - ct, 3);
   const curX = interpolate(ce, [0, 1], [W * 0.85, cx * W]) + Math.sin(ce * Math.PI) * 60;
@@ -354,7 +355,6 @@ const Screen: React.FC<{ image: string; focus?: [number, number, number, number]
   const tilt = interpolate(f, [0, frames], [4, -2]);
   return (
     <AbsoluteFill style={{ justifyContent: "center", alignItems: "center", perspective: 2200 }}>
-      {focus ? <Sequence from={clickAt} durationInFrames={20}><Audio src={staticFile("sfx/click.wav")} volume={0.6} /></Sequence> : null}
       <div
         style={{
           width: W,
@@ -436,7 +436,6 @@ const Punch: React.FC<{ text: string; image?: string }> = ({ text, image }) => {
       {image ? (
         <Img src={staticFile(image)} style={{ position: "absolute", width: "115%", height: "115%", objectFit: "cover", filter: "blur(16px) brightness(0.4) saturate(1.2)", transform: `scale(${1 + f / 900})` }} />
       ) : null}
-      <Sequence durationInFrames={20}><Audio src={staticFile("sfx/hit.wav")} volume={0.5} /></Sequence>
       <div
         style={{
           fontFamily: SANS,
@@ -540,7 +539,7 @@ const Chart: React.FC<{ heading: string; points: number[]; labels?: [string, str
 export const SceneView: React.FC<{ scene: Scene }> = ({ scene }) => {
   switch (scene.type) {
     case "screen":
-      return <Screen image={scene.image} focus={scene.focus} label={scene.label} frames={scene.frames} aspect={scene.aspect} />;
+      return <Screen image={scene.image} focus={scene.focus} label={scene.label} frames={scene.frames} aspect={scene.aspect} clickAt={scene.clickAt} />;
     case "punch":
       return <Punch text={scene.text} image={scene.image} />;
     case "network":

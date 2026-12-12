@@ -106,13 +106,11 @@ mistakes), never by pretending.
    python tools/make_episode.py storyboards/NN-slug.json out/
    ```
    Output: `out/NN-slug.mp4`, `out/NN-slug-thumb.png`, `out/chapters.txt`.
-5. **Loudness pass** (the renderer doesn't normalise yet). Measure, then apply:
-   ```
-   ffmpeg -i out/NN-slug.mp4 -af loudnorm=I=-14:TP=-1.0:LRA=9:print_format=json -f null - 2> out/ln.txt
-   # read measured_I/TP/LRA/thresh/target_offset from out/ln.txt, then:
-   ffmpeg -i out/NN-slug.mp4 -c:v copy -af "loudnorm=I=-14:TP=-1.0:LRA=9:measured_I=..:measured_TP=..:measured_LRA=..:measured_thresh=..:offset=..:linear=true,aresample=48000" -c:a aac -b:a 384k out/NN-slug-final.mp4
-   ```
-   Upload the `-final.mp4`.
+5. **Audio check.** `make_episode.py` renders the picture muted, then
+   `tools/mix.py` builds the soundtrack (voice chain, music ducked 10 dB under
+   speech, SFX cues, two-pass loudnorm, 48 kHz AAC 384k) and writes
+   `out/audio_report.json`. Confirm `"ok": true` (−15 to −13.5 LUFS, true peak
+   ≤ −1 dBTP, measured on the final AAC). If not, don't upload.
 6. **QA (playbook §12):** check loudness (−15 to −13.5 LUFS, TP ≤ −1), measured
    wpm (150–165), thumbnail at 168×94 and in grayscale, ≤ 2 same-type scenes in a
    row, chapters valid (0:00 first, ≥ 3, each ≥ 10 s). Watch/listen to the hook
@@ -123,7 +121,7 @@ mistakes), never by pretending.
    blank line, "New videos every Tuesday and Friday."), tags (6–10), `privacy`
    "private", `publish_at` = next Tuesday or Friday 17:00 Europe/London as
    RFC3339 UTC, `made_for_kids` false, `ai_used` false (see AI-label rule above).
-8. Upload: `python tools/upload.py out/NN-slug-final.mp4 --meta out/meta.json --thumbnail out/NN-slug-thumb.png`.
+8. Upload: `python tools/upload.py out/NN-slug.mp4 --meta out/meta.json --thumbnail out/NN-slug-thumb.png`.
 9. Append `{"n": NN, "title": ..., "video_id": ..., "publish_at": ..., "hook_type": ..., "music_seed": ...}` to
    `published.json` (hook_type and music_seed let the next episode vary them);
    commit script, storyboard and published.json (not out/), push to the same branch.
@@ -131,9 +129,8 @@ mistakes), never by pretending.
    went wrong.
 
 ## Known pipeline gaps (fix in the studio before relying on them)
-From the playbook audit (`research/gap_closure_2026-12.md` §9): music is one
-static loop at `volume={0.12}` with no ducking; no loudness normalisation in
-`make_episode.py` (step 5 covers it); stems are 24/44.1 kHz rather than 48 kHz;
-narration is synthesised per scene rather than per sentence with jittered
-pauses; long scenes have no sub-beats. Until fixed, keep narration per scene
-≤ 20 words where possible.
+Fixed Dec 2026: ducking, loudness normalisation and 48 kHz (`tools/mix.py`).
+Still open (`research/gap_closure_2026-12.md` §9): narration is synthesised
+per scene rather than per sentence with jittered pauses; music is one loop
+with no per-chapter changes; long scenes have no sub-beats. Until fixed, keep
+narration per scene ≤ 20 words where possible.

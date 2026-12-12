@@ -8,6 +8,11 @@ that type needs, an optional "section" (becomes a chapter), and "narration"
 (spoken by the Kokoro voice and shown as captions).
 
 Writes OUT_DIR/<slug>.mp4, OUT_DIR/<slug>-thumb.png and OUT_DIR/chapters.txt.
+
+The picture is rendered muted; tools/mix.py then builds the soundtrack from the
+same timeline (voice processing, music ducked under speech, SFX cues, two-pass
+loudnorm to -14 LUFS / -1 dBTP, 48 kHz) and muxes it in. The measured loudness
+is written to OUT_DIR/audio_report.json.
 """
 import json
 import math
@@ -21,10 +26,35 @@ HERE = Path(__file__).resolve().parent
 STUDIO = HERE.parent / "studio"
 sys.path.insert(0, str(HERE))
 
-from music import track  # noqa: E402
+from mix import build as mix_audio  # noqa: E402
+from music import SR as MUSIC_SR, track  # noqa: E402
 from tts import speak  # noqa: E402
 
 FPS = 30
+
+# SFX levels after the voice is normalised to -16 LUFS (playbook 5.4/5.5):
+# whoosh/hit about -18 to -12 dB under the voice peak, clicks about -24 to -20 dB.
+SFX_VOLUME = {"whoosh": 0.2, "hit": 0.16, "click": 0.1}
+
+
+def click_frame(frames):
+    """Frame where the cursor clicks in a `screen` scene (shared with scenes.tsx)."""
+    zoom_start = min(frames * 0.45, 70)
+    return int(round(max(16, zoom_start - 8)))
+
+
+def sfx_cues(scenes):
+    cues, start = [], 0
+    for i, sc in enumerate(scenes):
+        if i > 0 and sc.get("section"):
+            cues.append({"file": "sfx/whoosh.wav", "frame": start, "volume": SFX_VOLUME["whoosh"]})
+        if sc["type"] == "screen" and sc.get("focus"):
+            sc["clickAt"] = click_frame(sc["frames"])
+            cues.append({"file": "sfx/click.wav", "frame": start + sc["clickAt"], "volume": SFX_VOLUME["click"]})
+        if sc["type"] == "punch":
+            cues.append({"file": "sfx/hit.wav", "frame": start, "volume": SFX_VOLUME["hit"]})
+        start += sc["frames"]
+    return cues
 
 
 def ts(seconds):
@@ -68,16 +98,23 @@ def main(board_path, out_dir):
 
     make_sfx(pub / "sfx")
 
-    sf.write(str(pub / "music.wav"), track(t + 1, board.get("music_seed", 1)), 44100)
-    episode = {"fps": FPS, "music": "music.wav", "scenes": scenes, "thumbnail": board["thumbnail"]}
+    sf.write(str(pub / "music.wav"), track(t + 1, board.get("music_seed", 1)), MUSIC_SR)
+    episode = {"fps": FPS, "music": "music.wav", "sfx": sfx_cues(scenes), "scenes": scenes,
+               "thumbnail": board["thumbnail"]}
     (STUDIO / "src" / "episode.json").write_text(json.dumps(episode, indent=1), encoding="utf-8")
 
     npx = "npx.cmd" if os.name == "nt" else "npx"
     video = out / f"{slug}.mp4"
+    silent = out / f"{slug}-picture.mp4"
     thumb = out / f"{slug}-thumb.png"
     conc = os.environ.get("RENDER_CONCURRENCY", "2")
-    subprocess.run([npx, "remotion", "render", "Episode", str(video.resolve()), "--log=error",
+    subprocess.run([npx, "remotion", "render", "Episode", str(silent.resolve()), "--log=error", "--muted",
                     f"--concurrency={conc}", "--timeout=180000"], cwd=STUDIO, check=True)
+    report = mix_audio(STUDIO / "src" / "episode.json", pub, silent, video)
+    (out / "audio_report.json").write_text(json.dumps(report, indent=1), encoding="utf-8")
+    silent.unlink()
+    if not report["ok"]:
+        print("WARNING: loudness outside -15..-13.5 LUFS / -1 dBTP, see audio_report.json", flush=True)
     subprocess.run([npx, "remotion", "still", "Thumbnail", str(thumb.resolve()), "--log=error"], cwd=STUDIO, check=True)
 
     lines = [f"{ts(s)} {name}" for s, name in chapters]
