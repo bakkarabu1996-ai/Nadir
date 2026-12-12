@@ -1,6 +1,9 @@
 # Content Plan
 
-**Cadence:** 2 long-form videos/week (Tue + Fri, ~10 min) + 1 Short/day cut from them.
+**Cadence:** 2 long-form videos/week (Tue + Fri, ~10 min) + 3 Shorts per long-form
+(≈ 6/week), each linked to its long video with "Related video". Changed from
+1 Short/day after the Dec 2026 research: vendor data suggests the long-form lift
+from Shorts plateaus above ~35/month. See `research/PLAYBOOK.md` §9.
 **Pillars:**
 1. **Channel Autopsies** — break down a faceless channel's growth (why it worked).
 2. **Building in Public** — our own channels' real numbers, monthly.

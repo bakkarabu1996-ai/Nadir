@@ -13,7 +13,8 @@ meta.json:
    "privacy": "private", "made_for_kids": false, "ai_used": false}
 
 Videos default to private. Rule for this channel: ai_used is false unless the
-video uses real people.
+video shows real people, realistic synthetic scenes, or AI music as the main
+focus (see research/PLAYBOOK.md section 10).
 """
 import argparse
 import json

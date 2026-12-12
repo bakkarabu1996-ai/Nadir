@@ -4,48 +4,100 @@ A scheduled cloud session follows this file to make and schedule one episode.
 Channel: Hushwork (@hushworkyt). Credentials come from env vars
 YT_CLIENT_ID / YT_CLIENT_SECRET / YT_REFRESH_TOKEN — never print them.
 
-## Rules (from the owner)
+**Read `research/PLAYBOOK.md` before writing anything.** It is the rulebook for
+script, hook, pacing, visuals, audio, captions, thumbnail, title, Shorts, policy
+and QA. Rules are referenced below by their playbook IDs (C1, P1, V2, …).
+Owner's goal: "Visuals, audio, content — a major priority in every video build.
+Videos should seem as though a real person has made them." We get there by
+putting real things on screen (our numbers, our screens, our decisions, our
+mistakes), never by pretending.
+
+## Rules (from the owner) — these override everything else
 - **Honesty is the brand.** Never invent numbers, screenshots, quotes or results.
   For "Building in Public" episodes use only real figures from the API
   (`channels.list part=statistics`, `videos.list part=statistics`). For "Autopsy"
   episodes use only facts you verified by web search, and say plainly when
   something is an estimate. If you can't verify enough, pick a different topic.
-- **AI label (`ai_used`) = false** unless the video shows or imitates real people.
+- **No fake humanity either:** no invented anecdotes, no "a viewer told me", no
+  fake "um"s. Human feel comes from real decisions, real imperfections and real
+  sources (playbook C1–C6).
+- **No AI persona giving advice** on money, health or law. The narrator reports
+  what happened to us and what sources say; it never claims credentials or tells
+  viewers what to do with money (playbook C7; YouTube's July 2026 policy).
+- **AI label (`ai_used`) = false**, i.e. answer "No" to "Altered or synthetic
+  content", **unless** the video shows real people, or realistic synthetic
+  scenes (e.g. AI footage of a real place, or events that didn't happen), or
+  AI-generated music as the main focus. Our code-rendered animation, real
+  screenshots, AI-assisted script, TTS narration over animation and generated
+  background music do not trigger it (playbook §10).
+- Never use photoreal AI images or video (YouTube now auto-labels them).
 - Calm tone, no hype, no clickbait claims. Original wording only — never copy
   another creator's script or titles.
 - Not made for kids.
 - **Style:** animated motion graphics (Remotion, `studio/`), Kokoro voice
-  `af_heart`, generated lo-fi music. Never fall back to plain text slides or the
-  old Piper voice. Vary scene types — never more than two `statement` scenes in a row.
+  `af_heart`, generated music. Never fall back to plain text slides or the
+  old Piper voice. Never more than two scenes of the same type in a row.
 
-## What top videos in this niche do (copy the format, never the claims)
-Studied the most-viewed faceless-YouTube videos (e.g. E'Calm, 100k–1M views):
-- **Hook in the first 5 seconds:** open on a real screen (dashboard, channel page)
-  zoomed onto the key number, then a `punch` line. No logo intro.
-- **Real screens beat abstract slides:** use `screen` scenes with real screenshots
-  (our own Studio/channel via the browser or API data rendered as `dashboard`),
-  zooming to a `focus` box. Save to `studio/public/screens/`.
-- **Change the visual every 3–8 seconds;** use `punch` (big 2–4 word text) for key moments.
-- **Captions always on** (built in).
-- **Thumbnail:** screenshot tilted on the right + one huge number + ≤ 5 words + arrow
-  (`thumbnail.image`). High contrast, readable on a phone.
-- **Titles:** curiosity + a specific number, but only true numbers. Never income
-  we haven't earned.
+## Episode rules (summary of the playbook — the playbook wins if they differ)
+- **Script:** 1,000–1,800 words (6–12 min; the idea decides the length).
+  Average sentence 10–16 words, max 25, with deliberate short/long variation.
+  Segments of setup → tension → payoff every 60–120 s; beats joined by
+  "but"/"therefore". Strongest segment first or second. Re-hooks near 3:00 and
+  6:00. End ≤ 15 s after the final payoff with one next-video pointer, no recap.
+- **Must include:** ≥ 1 real artefact per minute (C1), ≥ 3 first-person
+  decisions with reasons (C2), ≥ 1 honest imperfection (C3), ≥ 1 calm opinion
+  (C4), sources shown on screen for every quoted number (C6).
+- **Hook (first 30 s, playbook §2):** open on a real artefact, no logo/greeting;
+  confirm the title/thumbnail promise by 0:07 → "But…" → the unexpected angle →
+  stakes and what "done" looks like, by 0:30. Visual, on-screen text and spoken
+  line say the same thing. Use a different hook type from the last episode.
+- **Pacing (P1–P8):** a new visual beat every 3.5–5.5 s on average (2.5–4 s in
+  the first minute); no look held > 8 s except deliberate 8–20 s holds (≥ 1 per
+  chapter); ≥ 2 bursts of quick beats per video; something always moving.
+  Scenes with > 20 narration words need ≥ 2 internal sub-beats (zoom target,
+  element reveal, highlight). ≥ 6 scene types; ≥ 25% of runtime on real screens
+  or real data.
+- **Real screens:** use `screen` scenes with real screenshots of our own
+  Studio/channel (save to `studio/public/screens/`, capture at 2×); hold the full
+  view ≥ 1.5 s, then zoom to a `focus` box. Never edit numbers in a screenshot.
+- **Voice (V1–V6):** `af_heart`, speed 0.92–1.0, varied ±0.04 per paragraph;
+  pauses 280–380 ms between sentences, 550–800 ms between beats, 800–1200 ms
+  before reveals, all with ±15% jitter. Spell numbers as spoken; fix
+  mispronounced names with misaki `[word](/IPA/)`.
+- **Music & SFX:** music changes at each chapter, drops out for 1–2 s once
+  before the biggest reveal; new seed/key every episode. Whoosh only on chapter
+  or big scene changes; ≤ 1 accent per 10–20 s; never on a stressed word.
+- **Mix:** voice stem −16 LUFS; music ≈ 20 dB under voice and ducked under
+  speech; master **−14 LUFS integrated (−15 to −13.5 OK), true peak ≤ −1 dBTP,
+  48 kHz stereo**.
+- **Captions always on:** phrase chunks of 3–8 words, ≤ 42 characters per line,
+  1–2 lines, no bounce or pop.
+- **Thumbnail (§7):** ≤ 3 words, one subject at ~⅓ of frame (mascot, a real
+  number or a real screenshot detail), slate field with one amber accent,
+  readable at 168×94 and in grayscale. Thumbnail and title don't repeat each other.
+- **Title (§8):** 30–55 characters, key words first, curiosity + a specific real
+  number; don't end on a question. Write 10 candidates, pick one.
 
 ## Steps
-1. `git pull`. Read `content-plan.md` and `published.json`. Pick the next title
-   from "First 20 videos" not yet in published.json (skip ones needing data you
-   can't get honestly; say why in the final message).
-2. Write `scripts/NN-slug.md` (same format as `scripts/01-day-one.md`, ~900–1300
-   words, 6–9 min) and `storyboards/NN-slug.json` (same format as
-   `storyboards/01-day-one.json`). Every scene: a visual `type` with short
-   on-screen text (≤ 12 words) + `narration`. Scene types: title, statement
-   (with `highlight` words), list (≤ 4 items), number (count-up), dashboard
-   (only real numbers), flow (2–4 steps), calendar, outro, screen (real
-   screenshot + `focus` [x,y,w,h] 0–1 + `aspect` w/h), punch (2–4 words, optional blurred `image`). Put a `section`
-   on the first scene of each chapter (4–6 chapters). Set a new `music_seed`.
-   Thumbnail: `big` = one number or ≤ 2 words, `small` ≤ 5 words, optional `tag`.
-3. Build:
+1. `git pull`. Read `research/PLAYBOOK.md`, `content-plan.md` and
+   `published.json`. Pick the next title from "First 20 videos" not yet in
+   published.json (skip ones needing data you can't get honestly; say why in the
+   final message).
+2. Write `scripts/NN-slug.md` (same format as `scripts/01-day-one.md`) and
+   `storyboards/NN-slug.json` (same format as `storyboards/01-day-one.json`).
+   Write the payoffs first, then setups, hook, tension (playbook §1.3). Every
+   scene: a visual `type` with short on-screen text (≤ 12 words) + `narration`.
+   Scene types: title, statement (with `highlight` words), list (≤ 4 items),
+   number (count-up), dashboard (only real numbers), flow (2–4 steps), calendar,
+   outro, screen (real screenshot + `focus` [x,y,w,h] 0–1 + `aspect` w/h), punch
+   (2–4 words, optional blurred `image`), network (real count), chart (real data
+   only). Put a `section` on the first scene of each chapter (4–6 chapters). Set
+   a new `music_seed`. Split any narration over ~20 words across two scenes or
+   add sub-beats (P7). Thumbnail: `big` = one number or ≤ 2 words, `small`
+   ≤ 3 words in total with `big`, optional `tag`.
+3. Self-check the script against playbook §11 (human-feel checklist, needs
+   ≥ 10/12) and §10 (policy checklist) before building. Fix, don't excuse.
+4. Build:
    ```
    sudo apt-get install -y ffmpeg >/dev/null 2>&1 || true
    pip install kokoro-onnx soundfile numpy google-api-python-client google-auth
@@ -54,12 +106,34 @@ Studied the most-viewed faceless-YouTube videos (e.g. E'Calm, 100k–1M views):
    python tools/make_episode.py storyboards/NN-slug.json out/
    ```
    Output: `out/NN-slug.mp4`, `out/NN-slug-thumb.png`, `out/chapters.txt`.
-4. Write `out/meta.json`: title, description (hook line, blank line, the
-   chapters from chapters.txt, blank line, "New videos every Tuesday and Friday."),
-   tags (6–10), `privacy` "private", `publish_at` = next Tuesday or Friday 17:00
-   Europe/London as RFC3339 UTC, `made_for_kids` false, `ai_used` false.
-5. Upload: `python tools/upload.py out/NN-slug.mp4 --meta out/meta.json --thumbnail out/NN-slug-thumb.png`.
-6. Append `{"n": NN, "title": ..., "video_id": ..., "publish_at": ...}` to
-   `published.json`; commit script, storyboard and published.json (not out/),
-   push to the same branch.
-7. Final message: title, link, scheduled publish time, anything that went wrong.
+5. **Loudness pass** (the renderer doesn't normalise yet). Measure, then apply:
+   ```
+   ffmpeg -i out/NN-slug.mp4 -af loudnorm=I=-14:TP=-1.0:LRA=9:print_format=json -f null - 2> out/ln.txt
+   # read measured_I/TP/LRA/thresh/target_offset from out/ln.txt, then:
+   ffmpeg -i out/NN-slug.mp4 -c:v copy -af "loudnorm=I=-14:TP=-1.0:LRA=9:measured_I=..:measured_TP=..:measured_LRA=..:measured_thresh=..:offset=..:linear=true,aresample=48000" -c:a aac -b:a 384k out/NN-slug-final.mp4
+   ```
+   Upload the `-final.mp4`.
+6. **QA (playbook §12):** check loudness (−15 to −13.5 LUFS, TP ≤ −1), measured
+   wpm (150–165), thumbnail at 168×94 and in grayscale, ≤ 2 same-type scenes in a
+   row, chapters valid (0:00 first, ≥ 3, each ≥ 10 s). Watch/listen to the hook
+   and one random minute. If a check fails, fix and rebuild; if it can't be fixed,
+   don't upload — explain in the final message.
+7. Write `out/meta.json`: title, description (hook line, blank line, the
+   chapters from chapters.txt, blank line, "Sources:" with every source URL used,
+   blank line, "New videos every Tuesday and Friday."), tags (6–10), `privacy`
+   "private", `publish_at` = next Tuesday or Friday 17:00 Europe/London as
+   RFC3339 UTC, `made_for_kids` false, `ai_used` false (see AI-label rule above).
+8. Upload: `python tools/upload.py out/NN-slug-final.mp4 --meta out/meta.json --thumbnail out/NN-slug-thumb.png`.
+9. Append `{"n": NN, "title": ..., "video_id": ..., "publish_at": ..., "hook_type": ..., "music_seed": ...}` to
+   `published.json` (hook_type and music_seed let the next episode vary them);
+   commit script, storyboard and published.json (not out/), push to the same branch.
+10. Final message: title, link, scheduled publish time, QA results, anything that
+   went wrong.
+
+## Known pipeline gaps (fix in the studio before relying on them)
+From the playbook audit (`research/gap_closure_2026-12.md` §9): music is one
+static loop at `volume={0.12}` with no ducking; no loudness normalisation in
+`make_episode.py` (step 5 covers it); stems are 24/44.1 kHz rather than 48 kHz;
+narration is synthesised per scene rather than per sentence with jittered
+pauses; long scenes have no sub-beats. Until fixed, keep narration per scene
+≤ 20 words where possible.
