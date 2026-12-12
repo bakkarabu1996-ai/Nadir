@@ -62,6 +62,9 @@ def main():
             "containsSyntheticMedia": bool(meta.get("ai_used", False)),
         },
     }
+    if meta.get("publish_at"):  # scheduled release; YouTube requires private until then
+        body["status"]["privacyStatus"] = "private"
+        body["status"]["publishAt"] = meta["publish_at"]
     req = yt.videos().insert(part="snippet,status", body=body,
                              media_body=MediaFileUpload(a.video, chunksize=8 * 1024 * 1024, resumable=True))
     resp = None

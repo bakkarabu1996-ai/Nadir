@@ -18,7 +18,12 @@ SANS_B = "/usr/share/fonts/opentype/inter/Inter-SemiBold.otf"
 
 
 def font(path, size):
-    return ImageFont.truetype(path, size)
+    for p in (path, "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"):
+        try:
+            return ImageFont.truetype(p, size)
+        except OSError:
+            continue
+    return ImageFont.load_default(size)
 
 
 def hush_icon(d, cx, cy, r, color, width=6):
