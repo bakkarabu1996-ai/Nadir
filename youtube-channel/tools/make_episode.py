@@ -64,6 +64,9 @@ def main(board_path, out_dir):
         print(f"[{i + 1}/{len(board['scenes'])}] {sc['type']} {sc['frames'] / FPS:.1f}s", flush=True)
 
     import soundfile as sf
+    from sfx import make as make_sfx
+
+    make_sfx(pub / "sfx")
 
     sf.write(str(pub / "music.wav"), track(t + 1, board.get("music_seed", 1)), 44100)
     episode = {"fps": FPS, "music": "music.wav", "scenes": scenes, "thumbnail": board["thumbnail"]}

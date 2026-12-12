@@ -1,4 +1,4 @@
-﻿export type Scene =
+export type Scene =
   | Base & { type: "title"; title: string; kicker?: string }
   | Base & { type: "statement"; text: string; highlight?: string[] }
   | Base & { type: "list"; heading: string; items: string[] }
@@ -10,7 +10,11 @@
   // Real screenshot (file in public/), slow zoom towards focus box [x, y, w, h] in 0â€“1 units
   | Base & { type: "screen"; image: string; focus?: [number, number, number, number]; label?: string; aspect?: number }
   // Big bold words over a blurred screenshot (or the background)
-  | Base & { type: "punch"; text: string; image?: string };
+  | Base & { type: "punch"; text: string; image?: string }
+  // Glowing subscriber icons connecting to the channel (count = real number to show, max 40)
+  | Base & { type: "network"; heading?: string; count: number }
+  // Self-drawing line chart, real data only
+  | Base & { type: "chart"; heading: string; points: number[]; labels?: [string, string]; unit?: string };
 
 type Base = {
   frames: number;

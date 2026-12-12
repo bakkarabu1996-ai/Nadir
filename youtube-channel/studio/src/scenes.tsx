@@ -1,5 +1,5 @@
-﻿import React from "react";
-import { AbsoluteFill, Img, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import React from "react";
+import { AbsoluteFill, Audio, Img, Sequence, interpolate, random, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { C, SANS, SERIF } from "./theme";
 import type { Scene } from "./types";
 
@@ -304,56 +304,122 @@ const Outro: React.FC<{ text: string; sub?: string }> = ({ text, sub }) => {
   );
 };
 
+const Cursor: React.FC<{ x: number; y: number; click: number }> = ({ x, y, click }) => (
+  <>
+    {click > 0 && click < 1 ? (
+      <div
+        style={{
+          position: "absolute",
+          left: x - 40 * click,
+          top: y - 40 * click,
+          width: 80 * click,
+          height: 80 * click,
+          borderRadius: "50%",
+          border: `4px solid ${C.amber}`,
+          opacity: 1 - click,
+        }}
+      />
+    ) : null}
+    <svg width={44} height={44} viewBox="0 0 24 24" style={{ position: "absolute", left: x - 6, top: y - 4, filter: "drop-shadow(0 4px 8px rgba(0,0,0,0.6))", transform: `scale(${click > 0 && click < 0.4 ? 0.85 : 1})` }}>
+      <path d="M4 2 L4 19 L8.5 14.5 L11.5 21 L14 20 L11 13.5 L17.5 13.5 Z" fill="#fff" stroke="#111" strokeWidth={1.3} strokeLinejoin="round" />
+    </svg>
+  </>
+);
+
 const Screen: React.FC<{ image: string; focus?: [number, number, number, number]; label?: string; frames: number; aspect?: number }> = ({ image, focus, label, frames, aspect = 16 / 9 }) => {
   const f = useCurrentFrame();
-  const W = aspect > 2 ? 1700 : 1500, H = Math.round(W / aspect); // framed screen size
-  const z = focus ? Math.min(2.2, 0.9 / Math.max(focus[2], focus[3])) : 1.15;
-  const t = interpolate(f, [20, Math.max(40, frames * 0.55)], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const maxW = 1640, maxH = 820;
+  let W = maxW, H = Math.round(maxW / aspect);
+  if (H > maxH) {
+    H = maxH;
+    W = Math.round(maxH * aspect);
+  }
+  const BAR = 44;
+  const z = focus ? Math.min(2.0, 0.85 / Math.max(focus[2], focus[3])) : 1.1;
+  const zoomStart = Math.min(frames * 0.45, 70);
+  const t = interpolate(f, [zoomStart, zoomStart + Math.max(30, frames * 0.3)], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   const e = t * t * (3 - 2 * t);
   const scale = 1 + (z - 1) * e;
   const cx = focus ? focus[0] + focus[2] / 2 : 0.5;
   const cy = focus ? focus[1] + focus[3] / 2 : 0.5;
-  const tx = (0.5 - cx) * W * (scale - 1) / scale * e * 1.0;
-  const ty = (0.5 - cy) * H * (scale - 1) / scale * e * 1.0;
-  const box = focus ? interpolate(f, [frames * 0.55, frames * 0.55 + 12], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) : 0;
+  const box = focus ? interpolate(f, [zoomStart + 20, zoomStart + 34], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) : 0;
   const s = useSpring(0, 20);
+  // cursor glides from lower right to the focus point, then clicks
+  const clickAt = Math.max(16, zoomStart - 8);
+  const ct = interpolate(f, [6, clickAt], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const ce = 1 - Math.pow(1 - ct, 3);
+  const curX = interpolate(ce, [0, 1], [W * 0.85, cx * W]) + Math.sin(ce * Math.PI) * 60;
+  const curY = interpolate(ce, [0, 1], [H * 0.9, cy * H]);
+  const click = interpolate(f, [clickAt, clickAt + 14], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const tilt = interpolate(f, [0, frames], [4, -2]);
   return (
-    <AbsoluteFill style={{ justifyContent: "center", alignItems: "center" }}>
+    <AbsoluteFill style={{ justifyContent: "center", alignItems: "center", perspective: 2200 }}>
+      {focus ? <Sequence from={clickAt} durationInFrames={20}><Audio src={staticFile("sfx/click.wav")} volume={0.6} /></Sequence> : null}
       <div
         style={{
           width: W,
-          height: H,
-          borderRadius: 22,
+          height: H + BAR,
+          borderRadius: 20,
           overflow: "hidden",
-          boxShadow: "0 40px 120px rgba(0,0,0,0.55)",
-          border: "1px solid rgba(255,255,255,0.08)",
-          transform: `translateY(${(1 - s) * 60}px) scale(${0.94 + 0.06 * s})`,
+          boxShadow: `0 50px 140px rgba(0,0,0,0.65), 0 0 80px rgba(232,163,61,${0.12 + 0.12 * box})`,
+          border: "1px solid rgba(255,255,255,0.12)",
+          transform: `translateY(${(1 - s) * 80}px) rotateX(${(1 - s) * 14 + tilt * 0.4}deg) rotateY(${tilt}deg)`,
           opacity: s,
           position: "relative",
           background: "#0f0f0f",
         }}
       >
-        <div style={{ width: W, height: H, transform: `scale(${scale}) translate(${tx}px, ${ty}px)`, transformOrigin: "50% 50%" }}>
-          <Img src={staticFile(image)} style={{ width: W, height: H, objectFit: "cover", objectPosition: "top" }} />
-          {focus ? (
-            <div
-              style={{
-                position: "absolute",
-                left: focus[0] * W - 8,
-                top: focus[1] * H - 8,
-                width: focus[2] * W + 16,
-                height: focus[3] * H + 16,
-                border: `5px solid ${C.amber}`,
-                borderRadius: 14,
-                opacity: box,
-                boxShadow: `0 0 0 9999px rgba(10,12,18,${0.45 * box})`,
-              }}
-            />
-          ) : null}
+        <div style={{ height: BAR, background: "#1b1f27", display: "flex", alignItems: "center", padding: "0 18px", gap: 9 }}>
+          {["#ff5f57", "#febc2e", "#28c840"].map((c) => (
+            <div key={c} style={{ width: 13, height: 13, borderRadius: "50%", background: c }} />
+          ))}
+          <div style={{ marginLeft: 20, flex: 1, maxWidth: 560, height: 26, borderRadius: 8, background: "#0f1218", color: C.muted, fontFamily: SANS, fontSize: 15, display: "flex", alignItems: "center", paddingLeft: 14 }}>
+            studio.youtube.com
+          </div>
         </div>
+        <div style={{ width: W, height: H, position: "relative", overflow: "hidden" }}>
+          <div>
+            <div style={{ width: W, height: H, transform: `scale(${scale}) translate(${((0.5 - cx) * W * (scale - 1)) / scale}px, ${((0.5 - cy) * H * (scale - 1)) / scale}px)`, transformOrigin: "50% 50%", position: "relative" }}>
+              <Img src={staticFile(image)} style={{ width: W, height: H, objectFit: "cover", objectPosition: "top left" }} />
+              {focus ? (
+                <div
+                  style={{
+                    position: "absolute",
+                    left: focus[0] * W - 8,
+                    top: focus[1] * H - 8,
+                    width: focus[2] * W + 16,
+                    height: focus[3] * H + 16,
+                    border: `4px solid ${C.amber}`,
+                    borderRadius: 12,
+                    opacity: box,
+                    boxShadow: `0 0 0 9999px rgba(8,10,15,${0.55 * box}), 0 0 30px rgba(232,163,61,${0.8 * box})`,
+                  }}
+                />
+              ) : null}
+              <Cursor x={curX} y={curY} click={click} />
+            </div>
+          </div>
+        </div>
+        {/* glass reflection */}
+        <div style={{ position: "absolute", inset: 0, background: "linear-gradient(115deg, rgba(255,255,255,0.07) 0%, transparent 35%)", pointerEvents: "none" }} />
       </div>
       {label ? (
-        <div style={{ position: "absolute", top: 120, left: 210, background: C.amber, color: C.slateDeep, fontFamily: SANS, fontWeight: 800, fontSize: 34, padding: "10px 26px", borderRadius: 14, opacity: useSpring(10) }}>
+        <div
+          style={{
+            position: "absolute",
+            top: 110,
+            left: 150,
+            background: C.amber,
+            color: C.slateDeep,
+            fontFamily: SANS,
+            fontWeight: 800,
+            fontSize: 34,
+            padding: "12px 28px",
+            borderRadius: 14,
+            boxShadow: `0 0 40px rgba(232,163,61,0.5)`,
+            transform: `scale(${useSpring(10, 12)})`,
+          }}
+        >
           {label}
         </div>
       ) : null}
@@ -364,34 +430,108 @@ const Screen: React.FC<{ image: string; focus?: [number, number, number, number]
 const Punch: React.FC<{ text: string; image?: string }> = ({ text, image }) => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const p = spring({ frame: f, fps, config: { damping: 11, mass: 0.6 } });
+  const words = text.split(" ");
   return (
     <AbsoluteFill style={{ justifyContent: "center", alignItems: "center" }}>
       {image ? (
-        <Img src={staticFile(image)} style={{ position: "absolute", width: "110%", height: "110%", objectFit: "cover", filter: "blur(18px) brightness(0.45)" }} />
+        <Img src={staticFile(image)} style={{ position: "absolute", width: "115%", height: "115%", objectFit: "cover", filter: "blur(16px) brightness(0.4) saturate(1.2)", transform: `scale(${1 + f / 900})` }} />
       ) : null}
+      <Sequence durationInFrames={20}><Audio src={staticFile("sfx/hit.wav")} volume={0.5} /></Sequence>
       <div
         style={{
           fontFamily: SANS,
           fontWeight: 800,
-          fontSize: text.length < 14 ? 170 : text.length < 26 ? 120 : 90,
-          letterSpacing: -2,
+          fontSize: text.length < 14 ? 180 : text.length < 26 ? 128 : 92,
+          letterSpacing: -3,
           textTransform: "uppercase",
-          color: C.cream,
           textAlign: "center",
-          maxWidth: 1600,
+          maxWidth: 1650,
           lineHeight: 1.0,
-          transform: `scale(${1.25 - 0.25 * p})`,
-          opacity: p,
-          textShadow: "0 12px 50px rgba(0,0,0,0.6)",
         }}
       >
-        {text.split(" ").map((w, i, a) => (
-          <span key={i} style={{ color: i === a.length - 1 ? C.amber : C.cream }}>
-            {w}
-            {i < a.length - 1 ? " " : ""}
-          </span>
-        ))}
+        {words.map((w, i) => {
+          const p = spring({ frame: f - i * 4, fps, config: { damping: 11, mass: 0.6 } });
+          const last = i === words.length - 1;
+          return (
+            <span
+              key={i}
+              style={{
+                display: "inline-block",
+                margin: "0 0.12em",
+                color: last ? C.amber : C.cream,
+                opacity: p,
+                transform: `scale(${1.6 - 0.6 * p}) translateY(${(1 - p) * -20}px)`,
+                textShadow: last ? `0 0 40px rgba(232,163,61,0.7), 0 12px 40px rgba(0,0,0,0.6)` : "0 0 30px rgba(244,241,234,0.25), 0 12px 40px rgba(0,0,0,0.6)",
+              }}
+            >
+              {w}
+            </span>
+          );
+        })}
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+// Subscriber network: glowing people icons connecting to a central channel node
+const Network: React.FC<{ heading?: string; count: number; frames: number }> = ({ heading, count, frames }) => {
+  const f = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const nodes = new Array(Math.max(0, Math.min(count, 40))).fill(0).map((_, i) => {
+    const a = random(`a${i}`) * Math.PI * 2;
+    const r = 260 + random(`r${i}`) * 360;
+    return { x: 960 + Math.cos(a) * r * 1.35, y: 540 + Math.sin(a) * r * 0.75, d: 10 + i * Math.max(1, Math.floor((frames * 0.6) / Math.max(1, count))) };
+  });
+  const core = spring({ frame: f, fps, config: { damping: 14 } });
+  const pulse = 1 + 0.05 * Math.sin(f / 6);
+  return (
+    <AbsoluteFill>
+      <svg width={1920} height={1080} style={{ position: "absolute" }}>
+        {nodes.map((n, i) => {
+          const p = interpolate(f, [n.d, n.d + 16], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+          return <line key={i} x1={960} y1={540} x2={960 + (n.x - 960) * p} y2={540 + (n.y - 540) * p} stroke={C.sage} strokeOpacity={0.45} strokeWidth={2} />;
+        })}
+      </svg>
+      {nodes.map((n, i) => {
+        const p = spring({ frame: f - n.d - 10, fps, config: { damping: 12 } });
+        return (
+          <div key={i} style={{ position: "absolute", left: n.x - 26, top: n.y - 26, width: 52, height: 52, borderRadius: "50%", background: "rgba(168,195,160,0.18)", border: `2px solid ${C.sage}`, boxShadow: `0 0 24px rgba(168,195,160,0.6)`, transform: `scale(${p})`, display: "flex", alignItems: "center", justifyContent: "center" }}>
+            <svg width={28} height={28} viewBox="0 0 24 24"><circle cx={12} cy={8} r={4} fill={C.cream} /><path d="M4 21 C4 15 20 15 20 21 Z" fill={C.cream} /></svg>
+          </div>
+        );
+      })}
+      <div style={{ position: "absolute", left: 960 - 90, top: 540 - 90, width: 180, height: 180, borderRadius: "50%", background: C.sage, boxShadow: `0 0 90px rgba(168,195,160,0.8), 0 0 0 14px rgba(168,195,160,0.15)`, transform: `scale(${core * pulse})`, display: "flex", alignItems: "center", justifyContent: "center" }}>
+        <HushIcon size={120} color={C.slate} />
+      </div>
+      {heading ? (
+        <div style={{ position: "absolute", top: 120, width: "100%", textAlign: "center", fontFamily: SERIF, fontWeight: 800, fontSize: 68, color: C.cream, textShadow: "0 0 30px rgba(0,0,0,0.6)", opacity: useSpring(0) }}>{heading}</div>
+      ) : null}
+    </AbsoluteFill>
+  );
+};
+
+// Line chart that draws itself (use only real data)
+const Chart: React.FC<{ heading: string; points: number[]; labels?: [string, string]; unit?: string; frames: number }> = ({ heading, points, labels, unit = "", frames }) => {
+  const f = useCurrentFrame();
+  const W = 1300, H = 520;
+  const max = Math.max(1, ...points);
+  const pts = points.map((v, i) => [(i / Math.max(1, points.length - 1)) * W, H - (v / max) * (H - 40)]);
+  const d = pts.map((p, i) => `${i ? "L" : "M"}${p[0]},${p[1]}`).join(" ");
+  const draw = interpolate(f, [12, Math.max(40, frames * 0.6)], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const s = useSpring(0, 20);
+  return (
+    <AbsoluteFill style={{ justifyContent: "center", alignItems: "center", flexDirection: "column" }}>
+      <div style={{ fontFamily: SERIF, fontWeight: 800, fontSize: 64, color: C.cream, marginBottom: 40, opacity: s }}>{heading}</div>
+      <div style={{ background: "rgba(20,25,34,0.85)", borderRadius: 28, padding: "40px 50px 30px", border: "1px solid rgba(255,255,255,0.08)", boxShadow: "0 40px 120px rgba(0,0,0,0.5)", opacity: s, transform: `translateY(${(1 - s) * 60}px)` }}>
+        <svg width={W} height={H}>
+          {[0.25, 0.5, 0.75, 1].map((g) => <line key={g} x1={0} x2={W} y1={H - g * (H - 40)} y2={H - g * (H - 40)} stroke="rgba(255,255,255,0.08)" strokeWidth={2} />)}
+          <path d={d} fill="none" stroke={C.amber} strokeWidth={7} strokeLinejoin="round" strokeLinecap="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - draw} style={{ filter: `drop-shadow(0 0 12px ${C.amber})` }} />
+        </svg>
+        <div style={{ display: "flex", justifyContent: "space-between", fontFamily: SANS, fontSize: 24, color: C.muted, marginTop: 14 }}>
+          <span>{labels?.[0]}</span>
+          <span style={{ color: C.amber, fontWeight: 800, fontSize: 34 }}>{Math.round(points[points.length - 1] * Math.min(1, draw * 1.2)).toLocaleString("en-GB")}{unit}</span>
+          <span>{labels?.[1]}</span>
+        </div>
       </div>
     </AbsoluteFill>
   );
@@ -403,6 +543,10 @@ export const SceneView: React.FC<{ scene: Scene }> = ({ scene }) => {
       return <Screen image={scene.image} focus={scene.focus} label={scene.label} frames={scene.frames} aspect={scene.aspect} />;
     case "punch":
       return <Punch text={scene.text} image={scene.image} />;
+    case "network":
+      return <Network heading={scene.heading} count={scene.count} frames={scene.frames} />;
+    case "chart":
+      return <Chart heading={scene.heading} points={scene.points} labels={scene.labels} unit={scene.unit} frames={scene.frames} />;
     case "title":
       return <Title title={scene.title} kicker={scene.kicker} />;
     case "statement":
