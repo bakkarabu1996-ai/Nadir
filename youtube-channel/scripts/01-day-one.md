@@ -1,6 +1,6 @@
 # 01 — I'm Starting a Faceless YouTube Channel From Zero. Here's Day 1.
 
-**Length:** ~8 min (≈1,100 words at 140 wpm)
+**Length:** ~3 min (rendered: 3:07)
 **Thumbnail:** Big "0" in amber on slate; small text "subscribers"; sage hush icon corner.
 **Tags:** faceless youtube channel, start a youtube channel 2027, youtube automation, ai youtube, small youtuber, building in public
 
@@ -8,10 +8,10 @@
 > This channel has zero subscribers. Starting today, I'm documenting how to build a faceless YouTube channel from nothing — with real numbers, real mistakes, and no hype.
 >
 > 0:00 Day one
-> 0:45 Why faceless, why now
-> 2:30 The three rules of this channel
-> 4:10 What we're building first
-> 6:20 How you can follow along
+> 0:28 Why faceless, why now
+> 1:17 The three rules of this channel
+> 1:54 What we're building first
+> 2:39 How to follow along
 >
 > New videos every Tuesday and Friday.
 
