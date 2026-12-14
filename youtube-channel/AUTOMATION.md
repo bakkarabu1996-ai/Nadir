@@ -192,6 +192,11 @@ mistakes), never by pretending.
    - only one mouse pointer ever on screen; no non-live video titles/thumbnails visible
    - visuals vary like an edited video, not a template: no two consecutive scenes
      with the same layout, sizes and positions
+   - **motion, from the final MP4** (the QA stills only show settled frames): pull
+     frames with ffmpeg at every chapter change (+4, +8, +14 frames), each screen
+     zoom at 25% and 60%, each document scene at 70/80/90%, and each counter or
+     ring 20 frames in. Look for flashes, stock-looking transitions, two pointers,
+     a highlight landing on the wrong line, or text unreadable mid-move
    Write any problem down, fix the storyboard or studio code, rebuild, re-run
    qa_visual.py and look again. Repeat until a full pass finds nothing. If it
    can't be made clean, **don't upload**: explain in the final message.
