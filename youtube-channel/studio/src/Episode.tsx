@@ -256,8 +256,9 @@ const Captions: React.FC<{ text: string; frames: number }> = ({ text, frames }) 
 // ---------- Light sweep at each cut ----------
 const Sweep: React.FC = () => {
   const f = useCurrentFrame();
-  const x = interpolate(f, [0, 14], [-700, 2400], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-  const o = interpolate(f, [0, 4, 14], [0, 0.9, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  // a soft glint across chapter cards only (a flash on every cut reads as a template)
+  const x = interpolate(f, [4, 26], [-500, 2300], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const o = interpolate(f, [4, 12, 26], [0, 0.4, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   return (
     <div
       style={{
@@ -267,7 +268,7 @@ const Sweep: React.FC = () => {
         width: 260,
         height: 1500,
         transform: "rotate(18deg)",
-        background: "linear-gradient(90deg, transparent, rgba(244,241,234,0.55), rgba(232,163,61,0.45), transparent)",
+        background: "linear-gradient(90deg, transparent, rgba(244,241,234,0.35), rgba(232,163,61,0.3), transparent)",
         filter: "blur(30px)",
         opacity: o,
       }}
@@ -320,7 +321,7 @@ const SceneShell: React.FC<{ scene: Scene; index: number }> = ({ scene, index })
         </div>
       ) : null}
       {scene.caption ? <Captions text={scene.caption} frames={scene.frames} /> : null}
-      {index > 0 ? <Sweep /> : null}
+      {scene.type === "chapter" && index > 0 ? <Sweep /> : null}
     </AbsoluteFill>
   );
 };

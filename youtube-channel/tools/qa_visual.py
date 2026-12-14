@@ -304,6 +304,19 @@ def _texts(obj, skip=("type", "image", "url", "source", "section", "audio", "ref
             yield from _texts(v, skip)
 
 
+_WORDNUM = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10}
+
+
+def check_day_consistency(board):
+    """'Day 1' on the thumbnail but 'Day two' in the video is the kind of slip viewers notice."""
+    days = set()
+    for t in _texts(board):
+        for m in _re.finditer(r"\bday\s+(\d+|" + "|".join(_WORDNUM) + r")\b", t, _re.I):
+            v = m.group(1).lower()
+            days.add(int(v) if v.isdigit() else _WORDNUM[v])
+    return [f"'Day N' is inconsistent across thumbnail/script/screens: {sorted(days)}"] if len(days) > 1 else []
+
+
 def check_video_refs(board, live_ids):
     fails = []
     items = [(f"scene {i}", s) for i, s in enumerate(board["scenes"])] + [("thumbnail", board.get("thumbnail", {}))]
@@ -374,6 +387,7 @@ def main(board_path, out_dir):
 
     live_ids = {v["id"] for v in get_live()}
     fails += check_video_refs(board, live_ids)
+    fails += check_day_consistency(board)
     stats["live_videos"] = len(live_ids)
     sheets = []
     if scenes and "--no-render" not in sys.argv:
