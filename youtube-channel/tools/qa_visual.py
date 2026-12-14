@@ -13,6 +13,7 @@
 The automatic checks can't judge everything: AUTOMATION.md step 6 requires opening every
 contact sheet and the thumbnail check image and fixing anything that looks wrong.
 """
+import datetime as _dt
 import json
 import os
 import subprocess
@@ -348,6 +349,62 @@ def check_day_consistency(board):
     return [f"'Day N' is inconsistent across thumbnail/script/screens: {sorted(days)}"] if len(days) > 1 else []
 
 
+CHANNEL_START = _dt.date(2026, 12, 12)  # @hushworkyt was created on this day
+_MONTHS = "jan feb mar apr may jun jul aug sep oct nov dec".split()
+_OWN_SOURCES = ("hushwork youtube studio", "hushwork channel")
+_NUMWORD = r"(?:[1-9][\d,]*|one|two|three|four|five|six|seven|eight|nine|ten)"
+
+
+def _dates(text, year):
+    out = []
+    for m in _re.finditer(r"\b(\d{1,2})\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?(?:\s+(\d{4}))?", text, _re.I):
+        try:
+            out.append(_dt.date(int(m.group(3) or year), _MONTHS.index(m.group(2).lower()[:3]) + 1, int(m.group(1))))
+        except ValueError:
+            pass
+    return out
+
+
+def check_own_numbers(board, live_count):
+    """Our own numbers must add up for a viewer, given what is public.
+    - no date before the channel existed, no '28 days'/'last month' window longer than its age
+    - with no video live there are no views or watch time to report (views from our own
+      private testing make no sense to a viewer)"""
+    fails, warns = [], []
+    for i, s in enumerate(board["scenes"]):
+        src = (s.get("source") or "").lower()
+        studio_img = "studio" in (s.get("image") or "").lower()
+        if not (any(k in src for k in _OWN_SOURCES) or studio_img):
+            continue
+        asof = (_dates(s.get("source", ""), _dt.date.today().year) or [_dt.date.today()])[-1]
+        age = (asof - CHANNEL_START).days + 1
+        txt = " ".join(_texts(s))
+        for d in _dates(txt, asof.year):
+            if d < CHANNEL_START:
+                fails.append(f"scene {i}: date {d:%d %b %Y} is before the channel existed ({CHANNEL_START:%d %b %Y})")
+        for m in _re.finditer(r"\b(\d+)[\s-]*(day|week|month|year)s?\b", txt, _re.I):
+            span = int(m.group(1)) * {"day": 1, "week": 7, "month": 30, "year": 365}[m.group(2).lower()]
+            if span > age:
+                fails.append(f"scene {i}: '{m.group(0)}' is longer than the channel has existed ({age} days): it implies a history we don't have")
+        if _re.search(r"\b(?:last|past|this) (?:month|year)\b", txt, _re.I) and age < 28:
+            fails.append(f"scene {i}: 'last/this month' on a channel {age} days old")
+        if live_count == 0:
+            vals = [(st.get("label", ""), st.get("value", 0)) for st in s.get("stats", [])]
+            if s.get("type") == "number":
+                vals.append((s.get("label", ""), s.get("value", 0)))
+            if s.get("type") in ("delta", "chart"):
+                vals.append((s.get("heading", ""), (s.get("to") or {}).get("value", 0) or sum(s.get("points", []) or [0])))
+            for lab, val in vals:
+                if val and _re.search(r"view|watch|hour|minute|like|comment|impression|revenue", str(lab), _re.I):
+                    fails.append(f"scene {i}: shows {val} {lab} but no video is live: a viewer can't get views from an empty channel. Show 0 subscribers / 0 videos live / channel age instead")
+            m = _re.search(r"\b" + _NUMWORD + r"\s+(?:views?|hours? watched|likes?|comments?)\b", txt, _re.I)
+            if m:
+                fails.append(f"scene {i}: says '{m.group(0)}' but no video is live: those can only be our own test views")
+            if studio_img and s.get("type") == "screen":
+                warns.append(f"scene {i}: no video is live: check no non-zero views/watch time are readable in this Studio screenshot (redact, or keep them out of frame)")
+    return fails, warns
+
+
 def check_video_refs(board, live_ids):
     fails = []
     items = [(f"scene {i}", s) for i, s in enumerate(board["scenes"])] + [("thumbnail", board.get("thumbnail", {}))]
@@ -419,6 +476,9 @@ def main(board_path, out_dir):
     live_ids = {v["id"] for v in get_live()}
     fails += check_video_refs(board, live_ids)
     fails += check_day_consistency(board)
+    f4, w4 = check_own_numbers(board, len(live_ids))
+    fails += f4
+    warns += w4
     stats["live_videos"] = len(live_ids)
     sheets = []
     if scenes and "--no-render" not in sys.argv:

@@ -25,7 +25,7 @@ export const SourceTag: React.FC<{ source?: string }> = ({ source }) => {
   if (!source) return null;
   return (
     // bottom-right corner, clear of captions (centre) and of every scene's panels
-    <div style={{ position: "absolute", right: 90, bottom: 70, textAlign: "right", fontFamily: SANS, fontSize: 20, color: C.muted, opacity: interpolate(f, [10, 24], [0, 0.9], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }), letterSpacing: 0.5 }}>
+    <div style={{ position: "absolute", right: 90, bottom: 84, textAlign: "right", fontFamily: SANS, fontSize: 20, color: C.muted, opacity: interpolate(f, [10, 24], [0, 0.9], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }), letterSpacing: 0.5 }}>
       Source: {source}
     </div>
   );

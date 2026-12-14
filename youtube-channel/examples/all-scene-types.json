@@ -4,34 +4,8 @@
   {
    "type": "chapter",
    "number": 1,
-   "title": "The real numbers",
+   "title": "Starting from zero",
    "section": "The numbers"
-  },
-  {
-   "type": "screen",
-   "image": "screens/studio-insights.jpg",
-   "focus": [
-    0.705,
-    0.615,
-    0.1,
-    0.11
-   ],
-   "label": "Total subscribers",
-   "redact": [
-    [
-     0.708,
-     0.844,
-     0.265,
-     0.06
-    ],
-    [
-     0.493,
-     0.49,
-     0.017,
-     0.042,
-     "#0f0f0f"
-    ]
-   ]
   },
   {
    "type": "stats",
@@ -42,85 +16,21 @@
      "label": "subscribers"
     },
     {
-     "value": 1,
-     "label": "view"
-    },
-    {
      "value": 0,
-     "label": "hours watched"
+     "label": "videos live"
     }
    ],
    "source": "Hushwork YouTube Studio, 13 Dec 2026"
   },
   {
+   "type": "number",
+   "value": 1,
+   "label": "day since the channel was made",
+   "source": "Hushwork channel setup, 12 Dec 2026"
+  },
+  {
    "type": "punch",
-   "text": "Probably just me",
-   "image": "screens/ep01-studio-dashboard.jpg"
-  },
-  {
-   "type": "chart",
-   "heading": "Views, last 28 days",
-   "points": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    1,
-    0
-   ],
-   "labels": [
-    "16 Nov",
-    "13 Dec"
-   ],
-   "source": "Hushwork YouTube Studio, 13 Dec 2026"
-  },
-  {
-   "type": "screen",
-   "image": "screens/studio-insights.jpg",
-   "focus": [
-    0.146,
-    0.32,
-    0.06,
-    0.1
-   ],
-   "label": "Views, 28 days",
-   "redact": [
-    [
-     0.708,
-     0.844,
-     0.265,
-     0.06
-    ],
-    [
-     0.493,
-     0.49,
-     0.017,
-     0.042,
-     "#0f0f0f"
-    ]
-   ]
+   "text": "No audience. Yet."
   },
   {
    "type": "chapter",
@@ -151,7 +61,14 @@
    ],
    "unit": "s",
    "highlight": 3,
-   "source": "Hushwork frame study, Dec 2026 (Sunny V2 approx.)"
+   "source": "Hushwork frame study, Dec 2026 (Sunny V2 approx.)",
+   "stamp": {
+    "text": "Fastest",
+    "pos": [
+     1180,
+     712
+    ]
+   }
   },
   {
    "type": "screen",
@@ -252,22 +169,6 @@
    }
   },
   {
-   "type": "delta",
-   "heading": "Views",
-   "from": {
-    "value": 0,
-    "when": "12 Dec"
-   },
-   "to": {
-    "value": 1,
-    "when": "13 Dec"
-   },
-   "source": "Hushwork YouTube Studio, 13 Dec 2026",
-   "stamp": {
-    "text": "First view"
-   }
-  },
-  {
    "type": "calendar",
    "heading": "New videos every week",
    "days": [
@@ -284,13 +185,6 @@
  "thumbnail": {
   "big": "0",
   "small": "subscribers. Day 2.",
-  "tag": "Building in public",
-  "image": "screens/studio-insights.jpg",
-  "focus": [
-   0.705,
-   0.615,
-   0.1,
-   0.11
-  ]
+  "tag": "Building in public"
  }
 }

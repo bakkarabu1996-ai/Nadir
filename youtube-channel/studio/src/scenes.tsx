@@ -596,7 +596,7 @@ export const SceneView: React.FC<{ scene: Scene }> = ({ scene }) => (
     <SceneBody scene={scene} />
     {"source" in scene ? <SourceTag source={scene.source} /> : null}
     {scene.counter ? <Counter {...scene.counter} /> : null}
-    {scene.stamp ? <Stamp text={scene.stamp.text} at={scene.stamp.at} frames={scene.frames} /> : null}
+    {scene.stamp ? <Stamp text={scene.stamp.text} at={scene.stamp.at} pos={scene.stamp.pos} frames={scene.frames} /> : null}
   </>
 );
 

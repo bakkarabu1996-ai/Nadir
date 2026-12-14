@@ -3,7 +3,9 @@ import { interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
 import { C, SANS } from "./theme";
 
 // Rubber stamp for a verdict beat ("REJECTED", "FIRST VIEW"). Slams in, settles, stays.
-export const Stamp: React.FC<{ text: string; at?: number; frames: number }> = ({ text, at, frames }) => {
+// pos = centre of the stamp in frame pixels (1920x1080); default top-right. Put it in empty space
+// next to what it labels, never over text: check the QA still.
+export const Stamp: React.FC<{ text: string; at?: number; frames: number; pos?: [number, number] }> = ({ text, at, frames, pos }) => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
   const start = at ?? Math.round(frames * 0.45);
@@ -11,7 +13,7 @@ export const Stamp: React.FC<{ text: string; at?: number; frames: number }> = ({
   if (f < start) return null;
   const shake = f - start < 8 ? Math.sin((f - start) * 2.4) * (8 - (f - start)) * 0.6 : 0;
   return (
-    <div style={{ position: "absolute", right: 170, top: 170, transform: `translate(${shake}px, ${shake * 0.4}px) rotate(-7deg) scale(${interpolate(p, [0, 1], [1.7, 1])})`,
+    <div style={{ position: "absolute", ...(pos ? { left: pos[0], top: pos[1] } : { right: 170, top: 170 }), transform: `${pos ? "translate(-50%, -50%) " : ""}translate(${shake}px, ${shake * 0.4}px) rotate(-7deg) scale(${interpolate(p, [0, 1], [1.7, 1])})`,
       opacity: interpolate(f - start, [0, 3], [0, 1], { extrapolateRight: "clamp" }) }}>
       <div style={{ fontFamily: SANS, fontWeight: 900, fontSize: 64, letterSpacing: 4, color: C.amber, padding: "10px 30px",
         border: `7px solid ${C.amber}`, borderRadius: 14, background: "rgba(20,25,34,0.82)", boxShadow: "0 18px 50px rgba(0,0,0,0.45)",

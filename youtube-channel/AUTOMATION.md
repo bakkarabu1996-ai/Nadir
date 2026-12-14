@@ -196,7 +196,13 @@ mistakes), never by pretending.
      AI phrasing (qa_visual.py fails the common ones), no over-polished
      corporate tone; specific details, real decisions, plain words
    - the picture matches the words at every moment (a "dashboard" line shows the
-     dashboard, a "one view" line shows the 1)
+     dashboard, a "zero subscribers" line shows the 0)
+   - **every number adds up for a viewer, given what is public.** Before any video
+     is live there are no views or watch time to report (Studio counts our own
+     private test views: never show or mention them); the honest start is
+     0 subscribers, 0 videos live and how old the channel is. No date before the
+     channel existed (12 Dec 2026), and no "28 days"/"last month" window longer than
+     the channel's age, even if that's Studio's default view. qa_visual.py fails these
    - listen to the hook and 3 random 20 s stretches of the final mix: names,
      numbers and acronyms pronounced right, no robotic rhythm, no odd pauses or
      clipped words; fix pronunciations with misaki `[word](/IPA/)` and rebuild
