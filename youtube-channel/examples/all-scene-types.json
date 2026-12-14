@@ -1,0 +1,246 @@
+{
+ "title": "QA test",
+ "scenes": [
+  {
+   "type": "chapter",
+   "number": 1,
+   "title": "Day one, in real numbers",
+   "section": "Day one"
+  },
+  {
+   "type": "screen",
+   "image": "screens/studio-insights.jpg",
+   "focus": [
+    0.705,
+    0.615,
+    0.1,
+    0.11
+   ],
+   "label": "Total subscribers"
+  },
+  {
+   "type": "stats",
+   "heading": "After 24 hours",
+   "stats": [
+    {
+     "value": 0,
+     "label": "subscribers"
+    },
+    {
+     "value": 1,
+     "label": "view"
+    },
+    {
+     "value": 0,
+     "label": "hours watched"
+    }
+   ],
+   "source": "Hushwork YouTube Studio, 13 Dec 2026"
+  },
+  {
+   "type": "punch",
+   "text": "That one view was me",
+   "image": "screens/ep01-studio-dashboard.jpg"
+  },
+  {
+   "type": "chart",
+   "heading": "Views, last 28 days",
+   "points": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0
+   ],
+   "labels": [
+    "16 Nov",
+    "13 Dec"
+   ],
+   "source": "Hushwork YouTube Studio, 13 Dec 2026"
+  },
+  {
+   "type": "screen",
+   "image": "screens/studio-insights.jpg",
+   "focus": [
+    0.146,
+    0.32,
+    0.06,
+    0.1
+   ],
+   "label": "Views, 28 days"
+  },
+  {
+   "type": "chapter",
+   "number": 2,
+   "title": "What the top channels do",
+   "section": "What works"
+  },
+  {
+   "type": "bars",
+   "heading": "Seconds per new look (first minute)",
+   "bars": [
+    {
+     "label": "Kurzgesagt",
+     "value": 5.5
+    },
+    {
+     "label": "MagnatesMedia",
+     "value": 4.6
+    },
+    {
+     "label": "E'Calm",
+     "value": 4.0
+    },
+    {
+     "label": "Sunny V2",
+     "value": 1.7
+    }
+   ],
+   "unit": "s",
+   "highlight": 3,
+   "source": "Hushwork frame study, Dec 2026"
+  },
+  {
+   "type": "screen",
+   "mode": "document",
+   "url": "github.com \u00b7 pacing_measurements.md",
+   "image": "screens/proto-pacing-table.jpg",
+   "focus": [
+    0.033,
+    0.675,
+    0.635,
+    0.06
+   ]
+  },
+  {
+   "type": "compare",
+   "heading": "Our video 1 vs the top channels",
+   "left": {
+    "title": "Video 1",
+    "items": [
+     "Mostly text slides",
+     "One background all video"
+    ]
+   },
+   "right": {
+    "title": "Top channels",
+    "items": [
+     "Real numbers on screen",
+     "New look every 2\u20136 s"
+    ]
+   },
+   "winner": "right"
+  },
+  {
+   "type": "statement",
+   "text": "So every number now goes on screen.",
+   "highlight": [
+    "number",
+    "screen"
+   ]
+  },
+  {
+   "type": "chapter",
+   "number": 3,
+   "title": "The plan",
+   "section": "The plan"
+  },
+  {
+   "type": "waffle",
+   "heading": "Videos in the plan",
+   "total": 20,
+   "filled": 1,
+   "label": "published",
+   "source": "Hushwork content plan"
+  },
+  {
+   "type": "progress",
+   "heading": "Before we judge anything",
+   "value": 1,
+   "max": 10,
+   "label": "videos published",
+   "source": "Hushwork content plan"
+  },
+  {
+   "type": "timeline",
+   "heading": "So far",
+   "points": [
+    {
+     "when": "12 Dec",
+     "what": "Channel created"
+    },
+    {
+     "when": "12 Dec",
+     "what": "Video 1 uploaded"
+    },
+    {
+     "when": "15 Dec",
+     "what": "Video 2 (planned)"
+    }
+   ],
+   "highlight": 2,
+   "source": "Hushwork YouTube Studio, 13 Dec 2026"
+  },
+  {
+   "type": "delta",
+   "heading": "Views",
+   "from": {
+    "value": 0,
+    "when": "16 Nov"
+   },
+   "to": {
+    "value": 1,
+    "when": "13 Dec"
+   },
+   "source": "Hushwork YouTube Studio, 13 Dec 2026"
+  },
+  {
+   "type": "calendar",
+   "heading": "New videos every week",
+   "days": [
+    "Tue",
+    "Fri"
+   ]
+  },
+  {
+   "type": "outro",
+   "text": "Next: why most channels quit",
+   "sub": "See you Tuesday"
+  }
+ ],
+ "thumbnail": {
+  "big": "0",
+  "small": "subscribers. Day 1.",
+  "tag": "Building in public",
+  "image": "screens/studio-insights.jpg",
+  "focus": [
+   0.705,
+   0.615,
+   0.1,
+   0.11
+  ]
+ }
+}

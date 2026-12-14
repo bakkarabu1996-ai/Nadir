@@ -57,6 +57,13 @@ def sfx_cues(scenes):
     return cues
 
 
+def image_size(path):
+    from PIL import Image
+
+    with Image.open(path) as im:
+        return im.size
+
+
 def ts(seconds):
     s = int(seconds)
     return f"{s // 60}:{s % 60:02d}"
@@ -87,6 +94,11 @@ def main(board_path, out_dir):
         else:
             secs = sc.pop("seconds", 3.0)
         sc["frames"] = max(60, math.ceil(secs * FPS))
+        if sc.get("type") == "screen":
+            # real pixel size from the file: a wrong storyboard aspect crops the image and
+            # makes the focus box miss its target, so never trust a hand-typed one
+            sc["srcW"], sc["srcH"] = image_size(pub / sc["image"])
+            sc.pop("aspect", None)
         if sc.get("section") and (not chapters or chapters[-1][1] != sc["section"]):
             chapters.append((t, sc["section"]))
         t += sc["frames"] / FPS
@@ -99,8 +111,11 @@ def main(board_path, out_dir):
     make_sfx(pub / "sfx")
 
     sf.write(str(pub / "music.wav"), track(t + 1, board.get("music_seed", 1)), MUSIC_SR)
+    thumb_data = dict(board["thumbnail"])
+    if thumb_data.get("image"):
+        thumb_data["srcW"], thumb_data["srcH"] = image_size(pub / thumb_data["image"])
     episode = {"fps": FPS, "music": "music.wav", "sfx": sfx_cues(scenes), "scenes": scenes,
-               "thumbnail": board["thumbnail"]}
+               "thumbnail": thumb_data}
     (STUDIO / "src" / "episode.json").write_text(json.dumps(episode, indent=1), encoding="utf-8")
 
     npx = "npx.cmd" if os.name == "nt" else "npx"

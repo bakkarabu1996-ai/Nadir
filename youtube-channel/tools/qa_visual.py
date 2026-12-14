@@ -1,0 +1,304 @@
+"""Visual QA gate. Run after make_episode.py and BEFORE upload. Upload only if it prints QA PASS.
+
+    python tools/qa_visual.py storyboards/NN-slug.json out/
+
+1. Storyboard checks: enough data graphics, not too much plain text, no text overflow,
+   sources on quoted numbers, screenshots sharp enough, zoom boxes on real content,
+   thumbnail arrow target set and on real content.
+2. Renders one still per scene + the thumbnail (studio/qa-stills.mjs) into out/qa/,
+   checks none is blank, and builds contact sheets out/qa/sheet-NN.png plus
+   out/qa/thumb-check.png (full size, 168x94 and greyscale).
+3. Writes out/qa/qa_report.json. Exit code 1 on any failure.
+
+The automatic checks can't judge everything: AUTOMATION.md step 6 requires opening every
+contact sheet and the thumbnail check image and fixing anything that looks wrong.
+"""
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+from PIL import Image, ImageDraw, ImageFont, ImageOps, ImageStat
+
+ROOT = Path(__file__).resolve().parent.parent
+STUDIO = ROOT / "studio"
+PUB = STUDIO / "public"
+FPS = 30
+
+# Scene families
+DATA = {"delta", "chart", "bars", "stats", "waffle", "timeline", "compare", "progress", "number", "dashboard", "network", "source", "screen"}
+TEXT_ONLY = {"statement", "punch", "title"}
+NEEDS_SOURCE = {"delta", "chart", "bars", "stats", "waffle", "progress", "timeline"}  # number: needs source unless own data
+KNOWN = DATA | TEXT_ONLY | {"list", "flow", "calendar", "outro", "chapter"}
+
+# Limits
+MIN_DATA_SHARE = 0.45  # of scenes
+MAX_TEXT_SHARE = 0.30
+MAX_TEXT_RUN = 2  # consecutive text-only scenes
+MAX_NO_DATA_SECONDS = 20
+MIN_DATA_PER_CHAPTER = 2
+MAX_UP = 1.5  # keep in step with studio/src/scenes.tsx
+MIN_FOCUS_STD = 14
+MIN_SCREEN_W = 1400  # narrower screenshots look small and soft on a 1080p frame
+LIMITS = {  # max characters per on-screen field
+    "statement.text": 110, "punch.text": 28, "title.title": 60, "list.heading": 40, "list.item": 34,
+    "number.label": 40, "flow.step": 22, "bars.heading": 48, "bars.label": 18, "stats.heading": 48,
+    "stats.label": 28, "waffle.heading": 48, "waffle.label": 30, "timeline.heading": 48, "timeline.when": 14,
+    "timeline.what": 30, "compare.heading": 48, "compare.title": 20, "compare.item": 32, "progress.heading": 48,
+    "progress.label": 40, "source.quote": 170, "chart.heading": 48, "screen.label": 26, "outro.text": 60, "chapter.title": 40, "delta.heading": 48, "delta.when": 18,
+}
+
+
+def screen_geometry(src_w, src_h, focus):
+    """Mirror of screenGeometry() in studio/src/scenes.tsx."""
+    aspect = src_w / src_h
+    max_w, max_h = min(1640, src_w * 1.1), min(820, src_h * 1.1)
+    w, h = max_w, max_w / aspect
+    if h > max_h:
+        h = max_h
+        w = max_h * aspect
+    w = round(w)
+    want = min(2.2, 0.6 / max(focus[2], focus[3])) if focus else 1.08
+    z = max(1, min(want, src_w * MAX_UP / w))
+    return w, round(h), z, want
+
+
+def focus_std(img_path, focus):
+    with Image.open(img_path) as im:
+        g = im.convert("L")
+        W, H = g.size
+        x, y, w, h = focus
+        box = (int(x * W), int(y * H), int((x + w) * W), int((y + h) * H))
+        if box[2] - box[0] < 4 or box[3] - box[1] < 4:
+            return 0.0
+        return ImageStat.Stat(g.crop(box)).stddev[0]
+
+
+def check_board(board, scenes):
+    fails, warns = [], []
+    types = [s.get("type") for s in board["scenes"]]
+    n = len(types)
+    for i, t in enumerate(types):
+        if t not in KNOWN:
+            fails.append(f"scene {i}: unknown type {t!r}")
+
+    # --- mix of graphics vs text ---
+    data_share = sum(t in DATA for t in types) / max(1, n)
+    text_share = sum(t in TEXT_ONLY for t in types) / max(1, n)
+    if data_share < MIN_DATA_SHARE:
+        fails.append(f"only {data_share:.0%} of scenes are data graphics (need >= {MIN_DATA_SHARE:.0%})")
+    if text_share > MAX_TEXT_SHARE:
+        fails.append(f"{text_share:.0%} of scenes are plain text (statement/punch/title; max {MAX_TEXT_SHARE:.0%})")
+    run = 0
+    for i, t in enumerate(types):
+        run = run + 1 if t in TEXT_ONLY else 0
+        if run > MAX_TEXT_RUN:
+            fails.append(f"scene {i}: {run} plain-text scenes in a row (max {MAX_TEXT_RUN})")
+    for i in range(2, n):
+        if types[i] == types[i - 1] == types[i - 2]:
+            fails.append(f"scene {i}: 3 '{types[i]}' scenes in a row (max 2)")
+
+    # time without a data graphic, per chapter counts (needs frames from episode.json)
+    if scenes:
+        gap, chap, counts = 0.0, -1, []
+        for i, sc in enumerate(scenes):
+            if i == 0 or sc.get("section"):
+                chap += 1
+                counts.append([sc.get("section") or f"chapter {chap}", 0])
+            secs = sc["frames"] / FPS
+            if sc["type"] in DATA:
+                counts[-1][1] += 1
+                gap = 0
+            else:
+                gap += secs
+                if gap > MAX_NO_DATA_SECONDS:
+                    fails.append(f"scene {i}: {gap:.0f}s without a data graphic (max {MAX_NO_DATA_SECONDS}s)")
+                    gap = -1e9  # report once per stretch
+        for name, c in counts:
+            if c < MIN_DATA_PER_CHAPTER:
+                fails.append(f"chapter '{name}': {c} data graphics (need >= {MIN_DATA_PER_CHAPTER})")
+
+    # --- per-scene content ---
+    def lim(i, key, text):
+        if text is not None and len(str(text)) > LIMITS[key]:
+            fails.append(f"scene {i}: {key} too long ({len(str(text))} > {LIMITS[key]} chars): {str(text)[:50]}…")
+
+    for i, s in enumerate(board["scenes"]):
+        t = s.get("type")
+        if t == "statement": lim(i, "statement.text", s.get("text"))
+        if t == "punch": lim(i, "punch.text", s.get("text"))
+        if t == "title": lim(i, "title.title", s.get("title"))
+        if t == "outro": lim(i, "outro.text", s.get("text"))
+        if t == "chapter": lim(i, "chapter.title", s.get("title"))
+        if t == "delta":
+            lim(i, "delta.heading", s.get("heading"))
+            lim(i, "delta.when", s.get("from", {}).get("when")); lim(i, "delta.when", s.get("to", {}).get("when"))
+        if t == "list":
+            lim(i, "list.heading", s.get("heading"))
+            if len(s.get("items", [])) > 4: fails.append(f"scene {i}: list has > 4 items")
+            for it in s.get("items", []): lim(i, "list.item", it)
+        if t == "number": lim(i, "number.label", s.get("label"))
+        if t == "flow":
+            for st in s.get("steps", []): lim(i, "flow.step", st)
+        if t == "chart": lim(i, "chart.heading", s.get("heading"))
+        if t == "bars":
+            lim(i, "bars.heading", s.get("heading"))
+            if not 2 <= len(s.get("bars", [])) <= 6: fails.append(f"scene {i}: bars needs 2–6 bars")
+            for b in s.get("bars", []): lim(i, "bars.label", b.get("label"))
+        if t == "stats":
+            lim(i, "stats.heading", s.get("heading"))
+            if not 2 <= len(s.get("stats", [])) <= 4: fails.append(f"scene {i}: stats needs 2–4 tiles")
+            for st in s.get("stats", []): lim(i, "stats.label", st.get("label"))
+        if t == "waffle":
+            lim(i, "waffle.heading", s.get("heading")); lim(i, "waffle.label", s.get("label"))
+            if not (0 <= s.get("filled", -1) <= s.get("total", 0) <= 100): fails.append(f"scene {i}: waffle needs 0 <= filled <= total <= 100")
+        if t == "timeline":
+            lim(i, "timeline.heading", s.get("heading"))
+            if not 2 <= len(s.get("points", [])) <= 6: fails.append(f"scene {i}: timeline needs 2–6 points")
+            for p in s.get("points", []): lim(i, "timeline.when", p.get("when")); lim(i, "timeline.what", p.get("what"))
+        if t == "compare":
+            lim(i, "compare.heading", s.get("heading"))
+            for side in ("left", "right"):
+                sd = s.get(side, {})
+                lim(i, "compare.title", sd.get("title"))
+                if len(sd.get("items", [])) > 4: fails.append(f"scene {i}: compare {side} has > 4 items")
+                for it in sd.get("items", []): lim(i, "compare.item", it)
+        if t == "progress":
+            lim(i, "progress.heading", s.get("heading")); lim(i, "progress.label", s.get("label"))
+        if t == "source":
+            lim(i, "source.quote", s.get("quote"))
+            if not s.get("publisher"): fails.append(f"scene {i}: source card without publisher")
+        if t in NEEDS_SOURCE and not s.get("source"):
+            fails.append(f"scene {i}: {t} shows numbers but has no 'source' (use e.g. 'Hushwork YouTube Studio' for our own data)")
+        if t == "screen":
+            lim(i, "screen.label", s.get("label"))
+            p = PUB / s.get("image", "")
+            if not p.is_file():
+                fails.append(f"scene {i}: screenshot missing: {s.get('image')}")
+                continue
+            with Image.open(p) as im:
+                sw, sh = im.size
+            f = s.get("focus")
+            if f:
+                if len(f) != 4 or min(f) < 0 or f[0] + f[2] > 1.001 or f[1] + f[3] > 1.001 or f[2] <= 0 or f[3] <= 0:
+                    fails.append(f"scene {i}: focus box {f} outside the image (0–1 units)")
+                    continue
+                sd = focus_std(p, f)
+                if sd < MIN_FOCUS_STD:
+                    fails.append(f"scene {i}: focus box {f} on {s['image']} looks empty (contrast {sd:.1f} < {MIN_FOCUS_STD}); point it at the real number/label")
+            w, h, z, want = screen_geometry(sw, sh, f)
+            if sw < MIN_SCREEN_W:
+                fails.append(f"scene {i}: {s['image']} is only {sw}px wide (min {MIN_SCREEN_W}); it shows small and soft. Recapture at 2x or use a data graphic instead")
+            if f and want > z * 1.25:
+                warns.append(f"scene {i}: zoom capped at {z:.2f}x (wanted {want:.2f}x) because {s['image']} has too few pixels; recapture at 2x")
+
+    # --- thumbnail ---
+    th = board.get("thumbnail", {})
+    words = len(f"{th.get('big', '')} {th.get('small', '')}".split())
+    if words > 4:
+        fails.append(f"thumbnail text has {words} words (max 4 incl. the big number)")
+    if th.get("image"):
+        p = PUB / th["image"]
+        if not p.is_file():
+            fails.append(f"thumbnail image missing: {th['image']}")
+        elif Image.open(p).size[0] < MIN_SCREEN_W:
+            fails.append(f"thumbnail image {th['image']} is too low-res ({Image.open(p).size[0]}px); use a 2x capture")
+        elif not th.get("focus"):
+            fails.append("thumbnail has an image but no 'focus' box: the arrow needs a real target")
+        else:
+            sd = focus_std(p, th["focus"])
+            if sd < MIN_FOCUS_STD:
+                fails.append(f"thumbnail focus {th['focus']} looks empty (contrast {sd:.1f}); point it at the number the thumbnail is about")
+    return fails, warns, {"data_share": round(data_share, 2), "text_share": round(text_share, 2), "scenes": n}
+
+
+def render_stills(qa_dir):
+    npx_node = "node"
+    subprocess.run([npx_node, "qa-stills.mjs", str(qa_dir.resolve())], cwd=STUDIO, check=True)
+
+
+def check_stills(qa_dir):
+    fails = []
+    for p in sorted(qa_dir.glob("scene-*.png")):
+        with Image.open(p) as im:
+            g = im.convert("L").resize((480, 270))
+            # centre region (where content lives) must not be flat background
+            centre = g.crop((60, 30, 420, 220))
+            if ImageStat.Stat(centre).stddev[0] < 10:
+                fails.append(f"{p.name}: looks blank (no visible content)")
+    return fails
+
+
+def contact_sheets(qa_dir, shots, per=12, cols=3):
+    files = sorted(qa_dir.glob("scene-*.png"))
+    try:
+        font = ImageFont.truetype("DejaVuSans-Bold.ttf", 22)
+    except OSError:
+        font = ImageFont.load_default()
+    tw, th = 640, 360
+    sheets = []
+    for k in range(0, len(files), per):
+        chunk = files[k:k + per]
+        rows = (len(chunk) + cols - 1) // cols
+        sheet = Image.new("RGB", (cols * tw, rows * (th + 34)), (12, 14, 18))
+        d = ImageDraw.Draw(sheet)
+        for j, p in enumerate(chunk):
+            with Image.open(p) as im:
+                sheet.paste(im.convert("RGB").resize((tw, th)), ((j % cols) * tw, (j // cols) * (th + 34) + 34))
+            d.text(((j % cols) * tw + 8, (j // cols) * (th + 34) + 6), p.stem.replace("scene-", "#"), fill=(232, 163, 61), font=font)
+        out = qa_dir / f"sheet-{k // per + 1:02d}.png"
+        sheet.save(out)
+        sheets.append(out.name)
+    # thumbnail: full, phone size, greyscale
+    t = qa_dir / "thumbnail.png"
+    if t.is_file():
+        with Image.open(t) as im:
+            im = im.convert("RGB")
+            small = im.resize((168, 94), Image.LANCZOS)
+            grey = ImageOps.grayscale(im).convert("RGB").resize((640, 360))
+            canvas = Image.new("RGB", (1280 + 40 + 640, 720), (240, 240, 240))
+            canvas.paste(im, (0, 0))
+            canvas.paste(small.resize((336, 188), Image.NEAREST), (1320, 20))
+            canvas.paste(grey, (1320, 340))
+            canvas.save(qa_dir / "thumb-check.png")
+    return sheets
+
+
+def main(board_path, out_dir):
+    board = json.load(open(board_path, encoding="utf-8"))
+    ep_path = STUDIO / "src" / "episode.json"
+    scenes = json.load(open(ep_path, encoding="utf-8"))["scenes"] if ep_path.is_file() else []
+    if scenes and len(scenes) != len(board["scenes"]):
+        print("NOTE: studio/src/episode.json is from another storyboard; run make_episode.py first", flush=True)
+        scenes = []
+    qa_dir = Path(out_dir) / "qa"
+    qa_dir.mkdir(parents=True, exist_ok=True)
+
+    fails, warns, stats = check_board(board, scenes)
+    sheets = []
+    if scenes and "--no-render" not in sys.argv:
+        for old in qa_dir.glob("*.png"):
+            old.unlink()
+        render_stills(qa_dir)
+        fails += check_stills(qa_dir)
+        shots = json.load(open(qa_dir / "shots.json"))
+        sheets = contact_sheets(qa_dir, shots)
+    elif not scenes:
+        fails.append("no rendered episode.json for this storyboard: stills not checked")
+
+    report = {"ok": not fails, "fails": fails, "warnings": warns, "stats": stats,
+              "look_at": [str(qa_dir / s) for s in sheets] + [str(qa_dir / "thumb-check.png")]}
+    (qa_dir / "qa_report.json").write_text(json.dumps(report, indent=1), encoding="utf-8")
+    for w in warns:
+        print("WARN ", w)
+    for f in fails:
+        print("FAIL ", f)
+    print(json.dumps(stats))
+    print("Now open and inspect every file in look_at:", *report["look_at"], sep="\n  ")
+    print("QA PASS" if not fails else f"QA FAIL ({len(fails)} problems): fix, rebuild, re-run")
+    sys.exit(0 if not fails else 1)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1], sys.argv[2])

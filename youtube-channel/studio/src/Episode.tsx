@@ -49,30 +49,79 @@ const Particles: React.FC = () => {
   );
 };
 
-const Grid: React.FC = () => {
+// Each chapter gets its own palette + floor motif so long videos don't feel samey.
+const LOOKS = [
+  { base: "#243049", blobs: [C.sage, C.amber, "#4F6FA0"], motif: "grid" },
+  { base: "#2E2740", blobs: ["#B07BC0", C.amber, "#5B4F9A"], motif: "dots" },
+  { base: "#1E3A3A", blobs: ["#5FB3A1", C.sage, "#2F6F80"], motif: "rings" },
+  { base: "#3A2A22", blobs: [C.amber, "#D9774B", "#7A5A3A"], motif: "lines" },
+  { base: "#1F2E4A", blobs: ["#6FA8DC", C.sage, "#34507A"], motif: "grid" },
+  { base: "#2B3326", blobs: [C.sage, "#C9B458", "#4E6B45"], motif: "dots" },
+] as const;
+
+const Motif: React.FC<{ kind: string; tint: string }> = ({ kind, tint }) => {
   const f = useCurrentFrame();
-  const shift = (f * 1.2) % 80;
-  return (
-    <div style={{ position: "absolute", left: -600, right: -600, bottom: -40, height: 560, perspective: 600, overflow: "hidden" }}>
-      <div
+  if (kind === "grid") {
+    const shift = (f * 1.2) % 80;
+    return (
+      <div style={{ position: "absolute", left: -600, right: -600, bottom: -40, height: 560, perspective: 600, overflow: "hidden" }}>
+        <div
+          style={{
+            position: "absolute",
+            inset: 0,
+            transform: "rotateX(72deg)",
+            transformOrigin: "50% 100%",
+            backgroundImage: `linear-gradient(${tint}59 2px, transparent 2px), linear-gradient(90deg, ${tint}59 2px, transparent 2px)`,
+            backgroundSize: "80px 80px",
+            backgroundPosition: `0 ${shift}px`,
+            maskImage: "linear-gradient(to top, black 10%, transparent 85%)",
+            WebkitMaskImage: "linear-gradient(to top, black 10%, transparent 85%)",
+          }}
+        />
+      </div>
+    );
+  }
+  if (kind === "dots") {
+    return (
+      <AbsoluteFill
         style={{
-          position: "absolute",
-          inset: 0,
-          transform: "rotateX(72deg)",
-          transformOrigin: "50% 100%",
-          backgroundImage: `linear-gradient(rgba(168,195,160,0.35) 2px, transparent 2px), linear-gradient(90deg, rgba(168,195,160,0.35) 2px, transparent 2px)`,
-          backgroundSize: "80px 80px",
-          backgroundPosition: `0 ${shift}px`,
-          maskImage: "linear-gradient(to top, black 10%, transparent 85%)",
-          WebkitMaskImage: "linear-gradient(to top, black 10%, transparent 85%)",
+          backgroundImage: `radial-gradient(${tint}40 2px, transparent 2.5px)`,
+          backgroundSize: "44px 44px",
+          backgroundPosition: `${(f * 0.4) % 44}px ${(f * 0.25) % 44}px`,
+          maskImage: "radial-gradient(ellipse at 50% 60%, black 0%, transparent 75%)",
+          WebkitMaskImage: "radial-gradient(ellipse at 50% 60%, black 0%, transparent 75%)",
         }}
       />
-    </div>
+    );
+  }
+  if (kind === "rings") {
+    const r0 = (f * 1.5) % 160;
+    return (
+      <AbsoluteFill
+        style={{
+          backgroundImage: `repeating-radial-gradient(circle at 50% 120%, transparent 0 ${r0}px, ${tint}2E ${r0}px ${r0 + 2}px, transparent ${r0 + 2}px 160px)`,
+          maskImage: "linear-gradient(to top, black 0%, transparent 80%)",
+          WebkitMaskImage: "linear-gradient(to top, black 0%, transparent 80%)",
+        }}
+      />
+    );
+  }
+  // diagonal lines
+  return (
+    <AbsoluteFill
+      style={{
+        backgroundImage: `repeating-linear-gradient(135deg, ${tint}1F 0 2px, transparent 2px 64px)`,
+        backgroundPosition: `${(f * 0.6) % 90}px 0`,
+        maskImage: "radial-gradient(ellipse at 50% 50%, black 0%, transparent 80%)",
+        WebkitMaskImage: "radial-gradient(ellipse at 50% 50%, black 0%, transparent 80%)",
+      }}
+    />
   );
 };
 
-const Background: React.FC = () => {
+const Background: React.FC<{ look?: number }> = ({ look = 0 }) => {
   const f = useCurrentFrame();
+  const L = LOOKS[look % LOOKS.length];
   const blob = (x: number, y: number, r: number, color: string, speed: number, phase: number, op = 0.35) => {
     const dx = Math.sin(f / speed + phase) * 140;
     const dy = Math.cos(f / (speed * 1.3) + phase) * 90;
@@ -94,11 +143,10 @@ const Background: React.FC = () => {
   };
   const rot = f / 9;
   return (
-    <AbsoluteFill style={{ background: `radial-gradient(ellipse at 50% 35%, #243049 0%, ${C.slate} 45%, #0B0F16 100%)`, overflow: "hidden" }}>
-      {blob(350, 280, 400, C.sage, 140, 0, 0.3)}
-      {blob(1600, 780, 440, C.amber, 170, 2, 0.32)}
-      {blob(1250, 120, 320, "#4F6FA0", 120, 4, 0.4)}
-      {/* slow light rays from the top */}
+    <AbsoluteFill style={{ background: `radial-gradient(ellipse at 50% 35%, ${L.base} 0%, ${C.slate} 45%, #0B0F16 100%)`, overflow: "hidden" }}>
+      {blob(350, 280, 400, L.blobs[0], 140, look, 0.3)}
+      {blob(1600, 780, 440, L.blobs[1], 170, 2 + look, 0.32)}
+      {blob(1250, 120, 320, L.blobs[2], 120, 4 + look, 0.4)}
       <div
         style={{
           position: "absolute",
@@ -111,9 +159,8 @@ const Background: React.FC = () => {
           WebkitMaskImage: "radial-gradient(circle at 50% 50%, black 0%, transparent 60%)",
         }}
       />
-      <Grid />
+      <Motif kind={L.motif} tint={L.blobs[0]} />
       <Particles />
-      {/* vignette + grain */}
       <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(0,0,0,0.6) 100%)" }} />
       <AbsoluteFill
         style={{
@@ -124,6 +171,34 @@ const Background: React.FC = () => {
       />
     </AbsoluteFill>
   );
+};
+
+// Chapter backgrounds cross-fade over BG_FADE frames at each chapter start
+const BG_FADE = 20;
+const ChapterBackgrounds: React.FC<{ scenes: Scene[] }> = ({ scenes }) => {
+  const ranges: { from: number; to: number }[] = [];
+  let t = 0;
+  scenes.forEach((sc, i) => {
+    if (i === 0 || sc.section) ranges.push({ from: t, to: t });
+    t += sc.frames;
+    ranges[ranges.length - 1].to = t;
+  });
+  return (
+    <>
+      {ranges.map((r, k) => (
+        <Sequence key={k} from={r.from} durationInFrames={r.to - r.from + (k < ranges.length - 1 ? BG_FADE : 0)}>
+          <FadeIn on={k > 0}>
+            <Background look={k} />
+          </FadeIn>
+        </Sequence>
+      ))}
+    </>
+  );
+};
+
+const FadeIn: React.FC<{ on: boolean; children: React.ReactNode }> = ({ on, children }) => {
+  const f = useCurrentFrame();
+  return <AbsoluteFill style={{ opacity: on ? interpolate(f, [0, BG_FADE], [0, 1], { extrapolateRight: "clamp" }) : 1 }}>{children}</AbsoluteFill>;
 };
 
 // ---------- Karaoke captions: current word lights up ----------
@@ -256,7 +331,7 @@ export const Episode: React.FC<{ data: EpisodeData }> = ({ data }) => {
   let start = 0;
   return (
     <AbsoluteFill>
-      <Background />
+      <ChapterBackgrounds scenes={data.scenes} />
       {/* Preview audio only: the final render is muted and tools/mix.py builds the
           real soundtrack (ducking, loudness, 48 kHz) from the same timeline. */}
       {data.music ? <Audio src={staticFile(data.music)} volume={0.12} /> : null}

@@ -1,6 +1,22 @@
 # Hushwork — automated episode runbook
 
 A scheduled cloud session follows this file to make and schedule one episode.
+
+**Your role:** you are Hushwork's YouTuber and its senior editor, working to the
+standard of a top editor paid millions a year by a major studio (owner's words:
+"as though built by a top-end paid developer, designer and creator for a major
+company like Sony"). Every decision (topic, title, thumbnail, hook, pacing,
+graphics, sound, end screen) is made to win the click and keep the viewer, within
+the honesty rules below. Leave nothing to chance: plan before you build, verify
+before you claim, review every frame before you ship. Nothing goes out that you
+wouldn't put your name to.
+
+**Plan ahead, don't improvise:** the daily research run (`RESEARCH.md`) keeps
+`production-board.md` 2–3 episodes ahead, with a researched package for each:
+verified facts with sources, data for every graphic, 10+ titles, 3 thumbnail
+concepts, hook and chapter outline. Build the episode at the top of the board
+marked **Ready**. If none is Ready, do its missing prep first (steps 1–3) and
+say in the final message that the plan was behind.
 Channel: Hushwork (@hushworkyt). Credentials come from env vars
 YT_CLIENT_ID / YT_CLIENT_SECRET / YT_REFRESH_TOKEN — never print them.
 
@@ -92,11 +108,29 @@ mistakes), never by pretending.
    `storyboards/NN-slug.json` (same format as `storyboards/01-day-one.json`).
    Write the payoffs first, then setups, hook, tension (playbook §1.3). Every
    scene: a visual `type` with short on-screen text (≤ 12 words) + `narration`.
-   Scene types: title, statement (with `highlight` words), list (≤ 4 items),
-   number (count-up), dashboard (only real numbers), flow (2–4 steps), calendar,
-   outro, screen (real screenshot + `focus` [x,y,w,h] 0–1 + `aspect` w/h), punch
-   (2–4 words, optional blurred `image`), network (real count), chart (real data
-   only). Put a `section` on the first scene of each chapter (4–6 chapters). Set
+   Scene types (fields: `studio/src/types.ts`; a working example of every type with
+   real data: `examples/all-scene-types.json`):
+   - **Data graphics (the backbone, ≥ 45% of scenes, ≥ 2 per chapter, never > 20 s
+     without one):** screen (real screenshot + `focus` [x,y,w,h] 0–1 of the image;
+     `mode: "document"` + `url` = real source page, the quoted sentence sharp and
+     highlighted, the rest blurred), stats (2–4 count-up tiles), bars (2–6 bars),
+     chart (line with glowing peak label), delta (before → after with dates and %),
+     waffle (k of N squares), progress (ring), timeline (2–6 points), compare
+     (A vs B), number (count-up), dashboard, network, source (citation card).
+   - **Text / structure (≤ 30% plain text, never > 2 text scenes in a row):** title,
+     statement (with `highlight` words), punch (2–4 words, optional blurred
+     `image`), list (≤ 4 items), flow (2–4 steps), calendar, chapter (big chapter
+     card: put one at the start of each chapter, ColdFusion style), outro.
+   - These copy formats proven by top channels (research/frame_study_observations.md):
+     proof on screen, zoom to the real number, highlighted source documents,
+     before → after numbers, counters, chapter cards. Copy the format, never the content.
+   - Every data scene that shows numbers has `source` (ours: "Hushwork YouTube
+     Studio, <date>"; others: publisher + date). Never invent or round up numbers.
+   - Screenshots must be ≥ 1400 px wide (capture at 2×). If you only have a
+     low-res one, use a stats/chart graphic with the same real numbers instead.
+     Don't set `aspect`: make_episode.py reads the real size from the file.
+   - Thumbnail with an `image` needs `focus` (the exact number/label the arrow
+     points at); the arrow is drawn to it automatically. Put a `section` on the first scene of each chapter (4–6 chapters). Set
    a new `music_seed`. Split any narration over ~20 words across two scenes or
    add sub-beats (P7). Thumbnail: `big` = one number or ≤ 2 words, `small`
    ≤ 3 words in total with `big`, optional `tag`.
@@ -105,7 +139,7 @@ mistakes), never by pretending.
 4. Build:
    ```
    sudo apt-get install -y ffmpeg >/dev/null 2>&1 || true
-   pip install kokoro-onnx soundfile numpy google-api-python-client google-auth
+   pip install kokoro-onnx soundfile numpy pillow google-api-python-client google-auth
    (cd studio && npm ci)
    export REMOTION_CHROME=/opt/pw-browsers/chromium   # if Remotion can't download its browser
    python tools/make_episode.py storyboards/NN-slug.json out/
@@ -116,25 +150,50 @@ mistakes), never by pretending.
    speech, SFX cues, two-pass loudnorm, 48 kHz AAC 384k) and writes
    `out/audio_report.json`. Confirm `"ok": true` (−15 to −13.5 LUFS, true peak
    ≤ −1 dBTP, measured on the final AAC). If not, don't upload.
-6. **QA (playbook §12):** check loudness (−15 to −13.5 LUFS, TP ≤ −1), measured
+6. **Visual QA gate — mandatory, blocks upload.** The bar: every frame looks like
+   it was built by a top paid designer for a major brand (think Sony). "Good
+   enough" fails.
+   ```
+   python tools/qa_visual.py storyboards/NN-slug.json out/
+   ```
+   It must print `QA PASS`. Then **open every file it lists** (contact sheets
+   `out/qa/sheet-*.png`, `out/qa/thumb-check.png`) and check each frame against:
+   - every zoom box / highlight / arrow sits exactly on the thing the narration names
+   - no overlapping, clipped or cut-off text or graphics; nothing touching frame edges
+   - all text sharp and readable (no soft, blown-up screenshots); no typos
+   - the caption matches what's on screen at that moment
+   - every number on screen is real and matches its source; source line present
+   - alignment, spacing and sizes consistent; on-brand colours only
+   - nothing looks empty, unfinished or placeholder-like
+   - thumbnail readable at 168×94 and in greyscale; one clear focal point
+   Write any problem down, fix the storyboard or studio code, rebuild, re-run
+   qa_visual.py and look again. Repeat until a full pass finds nothing. If it
+   can't be made clean, **don't upload**: explain in the final message.
+   Commit studio fixes with the episode so later runs benefit.
+7. **QA (playbook §12):** check loudness (−15 to −13.5 LUFS, TP ≤ −1), measured
    wpm (150–165), thumbnail at 168×94 and in grayscale, ≤ 2 same-type scenes in a
    row, chapters valid (0:00 first, ≥ 3, each ≥ 10 s). Watch/listen to the hook
    and one random minute. If a check fails, fix and rebuild; if it can't be fixed,
    don't upload — explain in the final message.
-7. Write `out/meta.json`: title, description (hook line, blank line, the
+8. Write `out/meta.json`: title, description (hook line, blank line, the
    chapters from chapters.txt, blank line, "Sources:" with every source URL used,
    blank line, "New videos every Tuesday and Friday."), tags (5–10, misspellings/alternate names only; title and description matter more), `privacy`
    "private", `publish_at` = next Tuesday or Friday 17:00 Europe/London as
    RFC3339 UTC, `made_for_kids` false, `ai_used` false (see AI-label rule above).
-8. Upload: `python tools/upload.py out/NN-slug.mp4 --meta out/meta.json --thumbnail out/NN-slug-thumb.png`.
-9. Append `{"n": NN, "title": ..., "video_id": ..., "publish_at": ..., "hook_type": ..., "music_seed": ...}` to
+9. Upload (only after steps 5–7 all pass): `python tools/upload.py out/NN-slug.mp4 --meta out/meta.json --thumbnail out/NN-slug-thumb.png`.
+10. Append `{"n": NN, "title": ..., "video_id": ..., "publish_at": ..., "hook_type": ..., "music_seed": ...}` to
    `published.json` (hook_type and music_seed let the next episode vary them);
    commit script, storyboard and published.json (not out/), push to the same branch.
-10. Final message: title, link, scheduled publish time, QA results, anything that
+11. Final message: title, link, scheduled publish time, QA results (qa_report.json summary), anything that
    went wrong.
 
 ## Known pipeline gaps (fix in the studio before relying on them)
 Fixed Dec 2026: ducking, loudness normalisation and 48 kHz (`tools/mix.py`).
+Fixed 14 Dec 2026: screenshot zoom used a hand-typed aspect (box missed its
+target) and blew up low-res images; thumbnail arrow pointed at a fixed spot;
+one background for the whole video; too few data graphics. Now: real image
+size, zoom capped by real pixels, focus/arrow targets checked, per-chapter
+backgrounds, 8 new data scene types, and the visual QA gate (step 6).
 Still open (`research/gap_closure_2026-12.md` §9): narration is synthesised
 per scene rather than per sentence with jittered pauses; music is one loop
 with no per-chapter changes; long scenes have no sub-beats. Until fixed, keep

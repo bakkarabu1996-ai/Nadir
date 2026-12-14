@@ -2,6 +2,7 @@ import React from "react";
 import { AbsoluteFill, Img, interpolate, random, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { C, SANS, SERIF } from "./theme";
 import type { Scene } from "./types";
+import { Bars, ChapterCard, Compare, Delta, Progress, SourceCard, SourceTag, Stats, Timeline, Waffle } from "./dataScenes";
 
 const useSpring = (delay = 0, damping = 18) => {
   const f = useCurrentFrame();
@@ -326,23 +327,43 @@ const Cursor: React.FC<{ x: number; y: number; click: number }> = ({ x, y, click
   </>
 );
 
-const Screen: React.FC<{ image: string; focus?: [number, number, number, number]; label?: string; frames: number; aspect?: number; clickAt?: number }> = ({ image, focus, label, frames, aspect = 16 / 9, clickAt: clickAtProp }) => {
-  const f = useCurrentFrame();
-  const maxW = 1640, maxH = 820;
-  let W = maxW, H = Math.round(maxW / aspect);
+// Upscaling limit: never show a screenshot bigger than MAX_UP × its real pixels (keeps text sharp).
+// tools/qa_visual.py mirrors this maths; keep them in step.
+export const MAX_UP = 1.5;
+export const screenGeometry = (srcW: number, srcH: number, focus?: [number, number, number, number]) => {
+  const aspect = srcW / srcH;
+  const maxW = Math.min(1640, srcW * 1.1), maxH = Math.min(820, srcH * 1.1);
+  let W = maxW, H = maxW / aspect;
   if (H > maxH) {
     H = maxH;
-    W = Math.round(maxH * aspect);
+    W = maxH * aspect;
   }
+  W = Math.round(W);
+  H = Math.round(H);
+  // zoom so the focus box fills ~60% of the frame, capped by the pixels we really have
+  const want = focus ? Math.min(2.2, 0.6 / Math.max(focus[2], focus[3])) : 1.08;
+  const z = Math.max(1, Math.min(want, (srcW * MAX_UP) / W));
+  return { W, H, z };
+};
+
+const Screen: React.FC<{ image: string; focus?: [number, number, number, number]; label?: string; frames: number; srcW?: number; srcH?: number; aspect?: number; clickAt?: number; mode?: "app" | "document"; url?: string }> = ({ image, focus, label, frames, srcW, srcH, aspect = 16 / 9, clickAt: clickAtProp, mode, url }) => {
+  const f = useCurrentFrame();
+  const { W, H, z } = screenGeometry(srcW ?? 1640, srcH ?? Math.round(1640 / aspect), focus);
   const BAR = 44;
-  const z = focus ? Math.min(2.0, 0.85 / Math.max(focus[2], focus[3])) : 1.1;
   const zoomStart = Math.min(frames * 0.45, 70);
   const t = interpolate(f, [zoomStart, zoomStart + Math.max(30, frames * 0.3)], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   const e = t * t * (3 - 2 * t);
   const scale = 1 + (z - 1) * e;
   const cx = focus ? focus[0] + focus[2] / 2 : 0.5;
   const cy = focus ? focus[1] + focus[3] / 2 : 0.5;
+  // pan the focus towards the centre, but never past the image edge
+  const lim = (len: number) => (len / 2) * (1 - 1 / scale);
+  const clampPan = (v: number, len: number) => Math.max(-lim(len), Math.min(lim(len), v));
+  const panX = clampPan((0.5 - cx) * W * e, W);
+  const panY = clampPan((0.5 - cy) * H * e, H);
   const box = focus ? interpolate(f, [zoomStart + 20, zoomStart + 34], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) : 0;
+  const doc = mode === "document";
+  const mark = interpolate(f, [zoomStart + 26, zoomStart + 56], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   const s = useSpring(0, 20);
   // cursor glides from lower right to the focus point, then clicks
   // the click frame comes from make_episode.py (which also places the click sound in the final mix)
@@ -374,14 +395,21 @@ const Screen: React.FC<{ image: string; focus?: [number, number, number, number]
             <div key={c} style={{ width: 13, height: 13, borderRadius: "50%", background: c }} />
           ))}
           <div style={{ marginLeft: 20, flex: 1, maxWidth: 560, height: 26, borderRadius: 8, background: "#0f1218", color: C.muted, fontFamily: SANS, fontSize: 15, display: "flex", alignItems: "center", paddingLeft: 14 }}>
-            studio.youtube.com
+            {url ?? "studio.youtube.com"}
           </div>
         </div>
         <div style={{ width: W, height: H, position: "relative", overflow: "hidden" }}>
           <div>
-            <div style={{ width: W, height: H, transform: `scale(${scale}) translate(${((0.5 - cx) * W * (scale - 1)) / scale}px, ${((0.5 - cy) * H * (scale - 1)) / scale}px)`, transformOrigin: "50% 50%", position: "relative" }}>
-              <Img src={staticFile(image)} style={{ width: W, height: H, objectFit: "cover", objectPosition: "top left" }} />
-              {focus ? (
+            <div style={{ width: W, height: H, transform: `scale(${scale}) translate(${panX}px, ${panY}px)`, transformOrigin: "50% 50%", position: "relative" }}>
+              <Img src={staticFile(image)} style={{ width: W, height: H, objectFit: "fill", filter: doc && focus ? `blur(${5 * box}px) brightness(${1 - 0.45 * box})` : undefined }} />
+              {doc && focus ? (
+                <>
+                  {/* the quoted sentence stays sharp; a highlighter sweeps across it */}
+                  <Img src={staticFile(image)} style={{ position: "absolute", left: 0, top: 0, width: W, height: H, objectFit: "fill", clipPath: `inset(${focus[1] * H - 6}px ${W - (focus[0] + focus[2]) * W - 6}px ${H - (focus[1] + focus[3]) * H - 6}px ${focus[0] * W - 6}px round 6px)` }} />
+                  <div style={{ position: "absolute", left: focus[0] * W - 6, top: focus[1] * H - 6, height: focus[3] * H + 12, width: (focus[2] * W + 12) * mark, background: "rgba(232,163,61,0.32)", mixBlendMode: "multiply", borderRadius: 6 }} />
+                  <div style={{ position: "absolute", left: focus[0] * W - 6, top: (focus[1] + focus[3]) * H + 4, height: 5, width: (focus[2] * W + 12) * mark, background: C.amber, borderRadius: 3, boxShadow: `0 0 14px ${C.amber}` }} />
+                </>
+              ) : focus ? (
                 <div
                   style={{
                     position: "absolute",
@@ -396,7 +424,7 @@ const Screen: React.FC<{ image: string; focus?: [number, number, number, number]
                   }}
                 />
               ) : null}
-              <Cursor x={curX} y={curY} click={click} />
+              {doc ? null : <Cursor x={curX} y={curY} click={click} />}
             </div>
           </div>
         </div>
@@ -522,13 +550,31 @@ const Chart: React.FC<{ heading: string; points: number[]; labels?: [string, str
     <AbsoluteFill style={{ justifyContent: "center", alignItems: "center", flexDirection: "column" }}>
       <div style={{ fontFamily: SERIF, fontWeight: 800, fontSize: 64, color: C.cream, marginBottom: 40, opacity: s }}>{heading}</div>
       <div style={{ background: "rgba(20,25,34,0.85)", borderRadius: 28, padding: "40px 50px 30px", border: "1px solid rgba(255,255,255,0.08)", boxShadow: "0 40px 120px rgba(0,0,0,0.5)", opacity: s, transform: `translateY(${(1 - s) * 60}px)` }}>
-        <svg width={W} height={H}>
+        <svg width={W} height={H} style={{ overflow: "visible" }}>
           {[0.25, 0.5, 0.75, 1].map((g) => <line key={g} x1={0} x2={W} y1={H - g * (H - 40)} y2={H - g * (H - 40)} stroke="rgba(255,255,255,0.08)" strokeWidth={2} />)}
           <path d={d} fill="none" stroke={C.amber} strokeWidth={7} strokeLinejoin="round" strokeLinecap="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - draw} style={{ filter: `drop-shadow(0 0 12px ${C.amber})` }} />
+          {(() => {
+            const pk = points.indexOf(Math.max(...points));
+            const show = interpolate(draw, [pk / Math.max(1, points.length - 1), Math.min(1, pk / Math.max(1, points.length - 1) + 0.05)], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+            const [px, py] = pts[pk];
+            return (
+              <g opacity={show}>
+                <circle cx={px} cy={py} r={11} fill={C.amber} style={{ filter: `drop-shadow(0 0 12px ${C.amber})` }} />
+                <rect x={px - 80} y={py - 78} width={160} height={52} rx={12} fill={C.amber} />
+                <text x={px} y={py - 42} textAnchor="middle" fontFamily={SANS} fontWeight={800} fontSize={30} fill={C.slateDeep}>{points[pk].toLocaleString("en-GB")}{unit}</text>
+              </g>
+            );
+          })()}
+          {draw >= 1 ? (
+            <g>
+              <circle cx={pts[pts.length - 1][0]} cy={pts[pts.length - 1][1]} r={14} fill={C.amber} style={{ filter: `drop-shadow(0 0 14px ${C.amber})` }} />
+              <circle cx={pts[pts.length - 1][0]} cy={pts[pts.length - 1][1]} r={14 + 16 * ((f % 30) / 30)} fill="none" stroke={C.amber} strokeOpacity={1 - (f % 30) / 30} strokeWidth={3} />
+            </g>
+          ) : null}
         </svg>
         <div style={{ display: "flex", justifyContent: "space-between", fontFamily: SANS, fontSize: 24, color: C.muted, marginTop: 14 }}>
           <span>{labels?.[0]}</span>
-          <span style={{ color: C.amber, fontWeight: 800, fontSize: 34 }}>{Math.round(points[points.length - 1] * Math.min(1, draw * 1.2)).toLocaleString("en-GB")}{unit}</span>
+          <span />
           <span>{labels?.[1]}</span>
         </div>
       </div>
@@ -536,10 +582,35 @@ const Chart: React.FC<{ heading: string; points: number[]; labels?: [string, str
   );
 };
 
-export const SceneView: React.FC<{ scene: Scene }> = ({ scene }) => {
+export const SceneView: React.FC<{ scene: Scene }> = ({ scene }) => (
+  <>
+    <SceneBody scene={scene} />
+    {"source" in scene ? <SourceTag source={scene.source} /> : null}
+  </>
+);
+
+const SceneBody: React.FC<{ scene: Scene }> = ({ scene }) => {
   switch (scene.type) {
+    case "bars":
+      return <Bars heading={scene.heading} bars={scene.bars} unit={scene.unit} highlight={scene.highlight} frames={scene.frames} />;
+    case "stats":
+      return <Stats heading={scene.heading} stats={scene.stats} frames={scene.frames} />;
+    case "waffle":
+      return <Waffle heading={scene.heading} total={scene.total} filled={scene.filled} label={scene.label} frames={scene.frames} />;
+    case "timeline":
+      return <Timeline heading={scene.heading} points={scene.points} highlight={scene.highlight} frames={scene.frames} />;
+    case "compare":
+      return <Compare heading={scene.heading} left={scene.left} right={scene.right} winner={scene.winner} frames={scene.frames} />;
+    case "progress":
+      return <Progress heading={scene.heading} value={scene.value} max={scene.max} label={scene.label} suffix={scene.suffix} frames={scene.frames} />;
+    case "delta":
+      return <Delta heading={scene.heading} from={scene.from} to={scene.to} prefix={scene.prefix} suffix={scene.suffix} unit={scene.unit} frames={scene.frames} />;
+    case "chapter":
+      return <ChapterCard number={scene.number} title={scene.title} />;
+    case "source":
+      return <SourceCard publisher={scene.publisher} quote={scene.quote} date={scene.date} url={scene.url} />;
     case "screen":
-      return <Screen image={scene.image} focus={scene.focus} label={scene.label} frames={scene.frames} aspect={scene.aspect} clickAt={scene.clickAt} />;
+      return <Screen image={scene.image} focus={scene.focus} label={scene.label} frames={scene.frames} srcW={scene.srcW} srcH={scene.srcH} aspect={scene.aspect} clickAt={scene.clickAt} mode={scene.mode} url={scene.url} />;
     case "punch":
       return <Punch text={scene.text} image={scene.image} />;
     case "network":
