@@ -23,9 +23,11 @@
 
 This channel has zero subscribers.
 
-No videos. No views. No secret audience waiting somewhere.
+Zero videos live before this one. No metrics yet. No secret audience waiting somewhere.
 
-And that's exactly why I'm starting here. Because almost every video about growing on YouTube is made by someone who already grew. They're looking back from the top of the hill, and from up there, the path always looks obvious.
+And that's exactly why I'm starting here. I searched "how to grow on YouTube". All ten top results came from channels that had already grown. All ten. The smallest had sixteen thousand subscribers. *(Source: YouTube search, top 10 long-form results, 14 Dec 2026: Jake Trinder 34.7K, kaye.creatives 127K, Fabio Morena 128K, George Alexander 67K, vidIQ 2.47M, Think Media 3.55M, Marcus Jones 459K (two results), Jack Craig 262K, MonomoTime 16.4K.)*
+
+And from the top, the path always looks obvious.
 
 I want to show you the path from the bottom. Day by day. Number by number.
 
@@ -43,7 +45,7 @@ And the tools have changed. A few years ago, a faceless channel meant hours of e
 
 *(Pause.)*
 
-But here's what the hype videos leave out. Because it's easier, more people are doing it. And YouTube has become much better at telling the difference between a channel that's built for viewers, and a channel that's built to farm views.
+But here's what the hype videos leave out. Because it's easier, more people are doing it. And YouTube is paying attention. In July 2025, it renamed one of its monetisation rules to "inauthentic content": videos that are repetitive or mass-produced. *(Source: YouTube Help, Channel Monetisation Policies, update dated 15 July 2025, support.google.com/youtube/answer/1311392.)*
 
 So the question isn't "can you make a faceless channel?" Anyone can. The question is: can you make one that people actually want to watch?
 
@@ -83,7 +85,7 @@ Why ten? Because the most common way a new channel dies isn't bad videos. It's q
 
 *(Visual: calendar with Tuesdays and Fridays highlighted.)*
 
-New videos come out every Tuesday and Friday.
+New videos come out every Tuesday and Friday, and each one puts the channel's real numbers on screen as they come in.
 
 On the last week of every month, I'll post an honest update: views, watch time, subscribers, what worked, and what I'd do differently.
 
