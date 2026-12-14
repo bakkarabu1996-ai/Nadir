@@ -76,5 +76,7 @@ rather than cutting. Still share sits between E'Calm (64%) and the animated chan
    shown first as proof. Numbers must match the real screenshot exactly.
 7. Thumbnails: brighter and more saturated; proof card + timeframe badge; labelled
    pairs/ladders; ≤ 4 words.
-8. Theme: their light editorial look vs our dark calm look is an owner decision:
-   preview both before switching.
+8. Theme: **owner decision (14 Dec 2026): stay dark.** Keep the Hushwork dark,
+   calm palette for videos and thumbnails; take mr miro's structure and devices,
+   not its white look. Thumbnails get their punch from contrast within our palette
+   (cream/amber on deep slate, labelled boxes), not from switching to white.
