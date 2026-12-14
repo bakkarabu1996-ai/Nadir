@@ -4,7 +4,7 @@ A scheduled cloud session follows this file to make and schedule one episode.
 Channel: Hushwork (@hushworkyt). Credentials come from env vars
 YT_CLIENT_ID / YT_CLIENT_SECRET / YT_REFRESH_TOKEN — never print them.
 
-**Read `research/PLAYBOOK.md` before writing anything.** It is the rulebook for
+**Read `research/PLAYBOOK.md` and `research/PLAYBOOK-pipeline.md` before writing anything.** It is the rulebook for
 script, hook, pacing, visuals, audio, captions, thumbnail, title, Shorts, policy
 and QA. Rules are referenced below by their playbook IDs (C1, P1, V2, …).
 Owner's goal: "Visuals, audio, content — a major priority in every video build.
@@ -83,6 +83,11 @@ mistakes), never by pretending.
    `published.json`. Pick the next title from "First 20 videos" not yet in
    published.json (skip ones needing data you can't get honestly; say why in the
    final message).
+   Score candidate ideas (pipeline I7); write 10–20 titles and 3 thumbnail
+   concepts **before** the script and drop the idea if no honest package works
+   (K1–K2). Keep a claim ledger with a source for every factual sentence (R1),
+   and put a "Sources:" list in the description (R2). From video 3 on, read the
+   last video's retention dip first and apply its fix (R6).
 2. Write `scripts/NN-slug.md` (same format as `scripts/01-day-one.md`) and
    `storyboards/NN-slug.json` (same format as `storyboards/01-day-one.json`).
    Write the payoffs first, then setups, hook, tension (playbook §1.3). Every
@@ -118,7 +123,7 @@ mistakes), never by pretending.
    don't upload — explain in the final message.
 7. Write `out/meta.json`: title, description (hook line, blank line, the
    chapters from chapters.txt, blank line, "Sources:" with every source URL used,
-   blank line, "New videos every Tuesday and Friday."), tags (6–10), `privacy`
+   blank line, "New videos every Tuesday and Friday."), tags (5–10, misspellings/alternate names only; title and description matter more), `privacy`
    "private", `publish_at` = next Tuesday or Friday 17:00 Europe/London as
    RFC3339 UTC, `made_for_kids` false, `ai_used` false (see AI-label rule above).
 8. Upload: `python tools/upload.py out/NN-slug.mp4 --meta out/meta.json --thumbnail out/NN-slug-thumb.png`.

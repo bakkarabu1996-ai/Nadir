@@ -1,6 +1,6 @@
 # Hushwork Production Playbook
 
-Version 1, 2026-12-12. This is the rulebook every automated episode follows. Source notes are in this folder: `hooks_scripts_pacing.md`, `visual_style_and_policy.md`, `audio_and_captions.md`, `thumbnails_titles_identity.md`, `algorithm_and_channels.md`, `frame_study_observations.md`, `pacing_measurements.md` and `gap_closure_2026-12.md`.
+Version 1, 2026-12-12. This is the rulebook every automated episode follows. **Part 2, `PLAYBOOK-pipeline.md`, covers idea selection, packaging-first, research/fact-checking, publishing, analytics, penalties and monetisation (including the YPP thresholds that rise on 1 Feb 2027).** Source notes are in this folder: `hooks_scripts_pacing.md`, `visual_style_and_policy.md`, `audio_and_captions.md`, `thumbnails_titles_identity.md`, `algorithm_and_channels.md`, `frame_study_observations.md`, `pacing_measurements.md` and `gap_closure_2026-12.md`.
 
 **Owner's goal:** "Visuals, audio, content — a major priority in every video build. Videos should seem as though a real person has made them."
 
