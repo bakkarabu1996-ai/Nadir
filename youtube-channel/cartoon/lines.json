@@ -1,0 +1,18 @@
+{
+  "voice": "af_bella",
+  "speed": 1.0,
+  "lines": [
+    {"id": "L1", "text": "Every morning, I get one superpower."},
+    {"id": "L2", "text": "Just one. And it only lasts until midnight."},
+    {"id": "L3", "text": "Today's power is..."},
+    {"id": "L4", "text": "Pause time."},
+    {"id": "L5", "text": "So I freeze the whole world."},
+    {"id": "L6", "text": "The rain stops in mid-air. Even the bus waits for me."},
+    {"id": "L7", "text": "For once, nobody's in a hurry."},
+    {"id": "L8", "text": "So I take a nap. Then another. Then a really long one."},
+    {"id": "L9", "text": "Okay. Time to un-pause."},
+    {"id": "L10", "text": "Wait. How do I un-pause?"},
+    {"id": "L11", "text": "Tomorrow, I spin again."},
+    {"id": "L12", "text": "If tomorrow ever comes."}
+  ]
+}

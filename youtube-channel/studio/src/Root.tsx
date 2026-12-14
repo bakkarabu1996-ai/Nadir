@@ -2,6 +2,8 @@ import { Composition } from "remotion";
 import { Episode } from "./Episode";
 import { Thumbnail } from "./Thumbnail";
 import episode from "./episode.json";
+import { Cartoon } from "./cartoon/Cartoon";
+import cartoon from "./cartoon/data.json";
 import type { EpisodeData } from "./types";
 
 const data = episode as unknown as EpisodeData;
@@ -17,6 +19,14 @@ export const Root: React.FC = () => (
       width={1920}
       height={1080}
       defaultProps={{ data }}
+    />
+    <Composition
+      id="Cartoon"
+      component={Cartoon}
+      durationInFrames={cartoon.frames}
+      fps={30}
+      width={1920}
+      height={1080}
     />
     <Composition
       id="Thumbnail"
