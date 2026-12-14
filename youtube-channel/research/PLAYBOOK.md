@@ -54,7 +54,7 @@ Write in this order: **payoffs first** (what do we actually know or have?), then
 | Segments 2–4 | 3:00–8:00 | ~220 each | Each is a chapter of 60–120 s. Each payoff tees up the next setup ("…therefore the obvious fix is X. But X broke something else."). |
 | Re-hook B | ~6:00 | 1–3 lines | Same as Re-hook A. |
 | Final payoff | last ~60 s | — | Closes the hook's open loop **for real**. |
-| Exit | ≤ 15 s after the payoff | ≤ 35 | One specific next video plus the reason to watch it. No recap, no "that's it for today", no sign-off. [EXPERT] Blackman: outros cause end drops. MrBeast: "don't signal the end". |
+| Exit | ≤ 15 s after the payoff | ≤ 35 | One specific **live** video (never a draft, private, scheduled or planned one; owner rule, Dec 2026) plus the reason to watch it; if none is live, end on the payoff. No recap, no "that's it for today", no sign-off. [EXPERT] Blackman: outros cause end drops. MrBeast: "don't signal the end". |
 
 - **4–6 chapters.** The first starts at 0:00, there are at least 3, and each is at least 10 s. [POLICY] Name each chapter after the question it answers. [INFERENCE: no data on chapter titles]
 - **Mini-payoffs every 60–90 s** so a viewer always has something just closed and something just opened. [EXPERT]

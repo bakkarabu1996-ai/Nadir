@@ -46,6 +46,7 @@ const Title: React.FC<{ title: string; kicker?: string }> = ({ title, kicker }) 
           fontSize: 104,
           color: C.cream,
           textAlign: "center",
+          textWrap: "balance",
           maxWidth: 1500,
           lineHeight: 1.08,
           marginTop: 30,
@@ -70,7 +71,7 @@ const Statement: React.FC<{ text: string; highlight?: string[] }> = ({ text, hig
   const size = text.length < 50 ? 92 : text.length < 100 ? 74 : 60;
   return (
     <Center>
-      <div style={{ fontFamily: SERIF, fontWeight: 600, fontSize: size, lineHeight: 1.2, color: C.cream, maxWidth: 1550 }}>
+      <div style={{ fontFamily: SERIF, fontWeight: 600, fontSize: size, lineHeight: 1.2, color: C.cream, maxWidth: 1550, textWrap: "balance" }}>
         {words.map((w, i) => {
           const p = spring({ frame: f - i * 3, fps, config: { damping: 16 } });
           const clean = w.toLowerCase().replace(/[^a-z0-9%]/g, "");
@@ -282,7 +283,7 @@ const Outro: React.FC<{ text: string; sub?: string }> = ({ text, sub }) => {
   return (
     <AbsoluteFill style={{ justifyContent: "center", alignItems: "center", flexDirection: "column" }}>
       <HushIcon size={140} draw={s} />
-      <div style={{ fontFamily: SERIF, fontWeight: 800, fontSize: 96, color: C.cream, marginTop: 30, opacity: s, textAlign: "center", maxWidth: 1500 }}>{text}</div>
+      <div style={{ fontFamily: SERIF, fontWeight: 800, fontSize: 96, color: C.cream, marginTop: 30, opacity: s, textAlign: "center", maxWidth: 1500, textWrap: "balance" }}>{text}</div>
       {sub ? (
         <div
           style={{
@@ -346,7 +347,7 @@ export const screenGeometry = (srcW: number, srcH: number, focus?: [number, numb
   return { W, H, z };
 };
 
-const Screen: React.FC<{ image: string; focus?: [number, number, number, number]; label?: string; frames: number; srcW?: number; srcH?: number; aspect?: number; clickAt?: number; mode?: "app" | "document"; url?: string }> = ({ image, focus, label, frames, srcW, srcH, aspect = 16 / 9, clickAt: clickAtProp, mode, url }) => {
+const Screen: React.FC<{ image: string; focus?: [number, number, number, number]; label?: string; frames: number; srcW?: number; srcH?: number; aspect?: number; clickAt?: number; mode?: "app" | "document"; url?: string; redact?: (number | string)[][] }> = ({ image, focus, label, frames, srcW, srcH, aspect = 16 / 9, clickAt: clickAtProp, mode, url, redact = [] }) => {
   const f = useCurrentFrame();
   const { W, H, z } = screenGeometry(srcW ?? 1640, srcH ?? Math.round(1640 / aspect), focus);
   const BAR = 44;
@@ -363,7 +364,7 @@ const Screen: React.FC<{ image: string; focus?: [number, number, number, number]
   const panY = clampPan((0.5 - cy) * H * e, H);
   const box = focus ? interpolate(f, [zoomStart + 20, zoomStart + 34], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) : 0;
   const doc = mode === "document";
-  const mark = interpolate(f, [zoomStart + 26, zoomStart + 56], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const mark = interpolate(f, [zoomStart + 18, zoomStart + 36], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   const s = useSpring(0, 20);
   // cursor glides from lower right to the focus point, then clicks
   // the click frame comes from make_episode.py (which also places the click sound in the final mix)
@@ -402,11 +403,16 @@ const Screen: React.FC<{ image: string; focus?: [number, number, number, number]
           <div>
             <div style={{ width: W, height: H, transform: `scale(${scale}) translate(${panX}px, ${panY}px)`, transformOrigin: "50% 50%", position: "relative" }}>
               <Img src={staticFile(image)} style={{ width: W, height: H, objectFit: "fill", filter: doc && focus ? `blur(${5 * box}px) brightness(${1 - 0.45 * box})` : undefined }} />
+              {/* frosted blur over things we must not show (e.g. titles of videos that aren't live) */}
+              {redact.map((r, k) => (
+                // [x,y,w,h] = frosted blur; [x,y,w,h,"#0f0f0f"] = solid patch in the sampled background colour (invisible)
+                <div key={`r${k}`} style={{ position: "absolute", left: (r[0] as number) * W, top: (r[1] as number) * H, width: (r[2] as number) * W, height: (r[3] as number) * H, ...(typeof r[4] === "string" ? { background: r[4] } : { backdropFilter: "blur(9px)", WebkitBackdropFilter: "blur(9px)", background: "rgba(22,26,34,0.45)", borderRadius: 8 }) }} />
+              ))}
               {doc && focus ? (
                 <>
                   {/* the quoted sentence stays sharp; a highlighter sweeps across it */}
                   <Img src={staticFile(image)} style={{ position: "absolute", left: 0, top: 0, width: W, height: H, objectFit: "fill", clipPath: `inset(${focus[1] * H - 6}px ${W - (focus[0] + focus[2]) * W - 6}px ${H - (focus[1] + focus[3]) * H - 6}px ${focus[0] * W - 6}px round 6px)` }} />
-                  <div style={{ position: "absolute", left: focus[0] * W - 6, top: focus[1] * H - 6, height: focus[3] * H + 12, width: (focus[2] * W + 12) * mark, background: "rgba(232,163,61,0.32)", mixBlendMode: "multiply", borderRadius: 6 }} />
+                  <div style={{ position: "absolute", left: focus[0] * W - 6, top: focus[1] * H - 6, height: focus[3] * H + 12, width: (focus[2] * W + 12) * mark, background: "rgba(232,163,61,0.16)", borderRadius: 6 }} />
                   <div style={{ position: "absolute", left: focus[0] * W - 6, top: (focus[1] + focus[3]) * H + 4, height: 5, width: (focus[2] * W + 12) * mark, background: C.amber, borderRadius: 3, boxShadow: `0 0 14px ${C.amber}` }} />
                 </>
               ) : focus ? (
@@ -474,6 +480,7 @@ const Punch: React.FC<{ text: string; image?: string }> = ({ text, image }) => {
           textAlign: "center",
           maxWidth: 1650,
           lineHeight: 1.0,
+          textWrap: "balance",
         }}
       >
         {words.map((w, i) => {
@@ -610,7 +617,7 @@ const SceneBody: React.FC<{ scene: Scene }> = ({ scene }) => {
     case "source":
       return <SourceCard publisher={scene.publisher} quote={scene.quote} date={scene.date} url={scene.url} />;
     case "screen":
-      return <Screen image={scene.image} focus={scene.focus} label={scene.label} frames={scene.frames} srcW={scene.srcW} srcH={scene.srcH} aspect={scene.aspect} clickAt={scene.clickAt} mode={scene.mode} url={scene.url} />;
+      return <Screen image={scene.image} focus={scene.focus} label={scene.label} frames={scene.frames} srcW={scene.srcW} srcH={scene.srcH} aspect={scene.aspect} clickAt={scene.clickAt} mode={scene.mode} url={scene.url} redact={scene.redact} />;
     case "punch":
       return <Punch text={scene.text} image={scene.image} />;
     case "network":

@@ -4,8 +4,8 @@
   {
    "type": "chapter",
    "number": 1,
-   "title": "Day one, in real numbers",
-   "section": "Day one"
+   "title": "The real numbers",
+   "section": "The numbers"
   },
   {
    "type": "screen",
@@ -16,11 +16,26 @@
     0.1,
     0.11
    ],
-   "label": "Total subscribers"
+   "label": "Total subscribers",
+   "redact": [
+    [
+     0.708,
+     0.844,
+     0.265,
+     0.06
+    ],
+    [
+     0.493,
+     0.49,
+     0.017,
+     0.042,
+     "#0f0f0f"
+    ]
+   ]
   },
   {
    "type": "stats",
-   "heading": "After 24 hours",
+   "heading": "Day two, real numbers",
    "stats": [
     {
      "value": 0,
@@ -39,7 +54,7 @@
   },
   {
    "type": "punch",
-   "text": "That one view was me",
+   "text": "Probably just me",
    "image": "screens/ep01-studio-dashboard.jpg"
   },
   {
@@ -90,7 +105,22 @@
     0.06,
     0.1
    ],
-   "label": "Views, 28 days"
+   "label": "Views, 28 days",
+   "redact": [
+    [
+     0.708,
+     0.844,
+     0.265,
+     0.06
+    ],
+    [
+     0.493,
+     0.49,
+     0.017,
+     0.042,
+     "#0f0f0f"
+    ]
+   ]
   },
   {
    "type": "chapter",
@@ -121,7 +151,7 @@
    ],
    "unit": "s",
    "highlight": 3,
-   "source": "Hushwork frame study, Dec 2026"
+   "source": "Hushwork frame study, Dec 2026 (Sunny V2 approx.)"
   },
   {
    "type": "screen",
@@ -137,19 +167,19 @@
   },
   {
    "type": "compare",
-   "heading": "Our video 1 vs the top channels",
+   "heading": "Text slides vs real proof",
    "left": {
-    "title": "Video 1",
+    "title": "Text slides",
     "items": [
-     "Mostly text slides",
-     "One background all video"
+     "Words on a dark screen",
+     "One look the whole time"
     ]
    },
    "right": {
     "title": "Top channels",
     "items": [
      "Real numbers on screen",
-     "New look every 2\u20136 s"
+     "A new look every few seconds"
     ]
    },
    "winner": "right"
@@ -165,51 +195,52 @@
   {
    "type": "chapter",
    "number": 3,
-   "title": "The plan",
-   "section": "The plan"
+   "title": "The bar to beat",
+   "section": "The bar"
   },
   {
    "type": "waffle",
-   "heading": "Videos in the plan",
-   "total": 20,
-   "filled": 1,
-   "label": "published",
-   "source": "Hushwork content plan"
+   "heading": "New look in under 5 seconds",
+   "source": "Hushwork frame study, Dec 2026",
+   "total": 5,
+   "filled": 4,
+   "label": "channels measured"
   },
   {
    "type": "progress",
-   "heading": "Before we judge anything",
-   "value": 1,
-   "max": 10,
-   "label": "videos published",
-   "source": "Hushwork content plan"
+   "heading": "E'Calm's first minute",
+   "source": "Hushwork frame study, Dec 2026",
+   "value": 64,
+   "max": 100,
+   "suffix": "%",
+   "label": "of the time, the picture barely moves"
   },
   {
    "type": "timeline",
-   "heading": "So far",
+   "heading": "Kurzgesagt's first minute",
    "points": [
     {
-     "when": "12 Dec",
-     "what": "Channel created"
+     "when": "0\u201322 s",
+     "what": "One long camera move"
     },
     {
-     "when": "12 Dec",
-     "what": "Video 1 uploaded"
+     "when": "32.6 s",
+     "what": "6 cuts in 5 seconds"
     },
     {
-     "when": "15 Dec",
-     "what": "Video 2 (planned)"
+     "when": "60 s",
+     "what": "10 hard cuts in total"
     }
    ],
-   "highlight": 2,
-   "source": "Hushwork YouTube Studio, 13 Dec 2026"
+   "highlight": 1,
+   "source": "Hushwork frame study, Dec 2026"
   },
   {
    "type": "delta",
    "heading": "Views",
    "from": {
     "value": 0,
-    "when": "16 Nov"
+    "when": "12 Dec"
    },
    "to": {
     "value": 1,
@@ -227,8 +258,8 @@
   },
   {
    "type": "outro",
-   "text": "Next: why most channels quit",
-   "sub": "See you Tuesday"
+   "text": "Follow the numbers",
+   "sub": "Subscribe to see where they go"
   }
  ],
  "thumbnail": {

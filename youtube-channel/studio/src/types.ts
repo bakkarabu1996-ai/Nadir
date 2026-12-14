@@ -14,7 +14,10 @@ export type Scene =
   // srcW/srcH are filled in by make_episode.py from the real file; never set them by hand.
   | Base & { type: "screen"; image: string; focus?: [number, number, number, number]; label?: string; aspect?: number; srcW?: number; srcH?: number; clickAt?: number;
       // "document": real source page, the focus sentence highlighted, everything else blurred (Sunny V2 style)
-      mode?: "app" | "document"; url?: string }
+      mode?: "app" | "document"; url?: string;
+      // boxes [x,y,w,h] 0–1 to blur out (e.g. titles of videos that are not live);
+      // add a 5th item, a CSS colour sampled from the screenshot, to patch it invisibly (e.g. a baked-in mouse pointer)
+      redact?: (number | string)[][] }
   // Big bold words over a blurred screenshot (or the background)
   | Base & { type: "punch"; text: string; image?: string }
   // Glowing subscriber icons connecting to the channel (count = real number to show, max 40)

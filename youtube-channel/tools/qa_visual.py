@@ -179,6 +179,9 @@ def check_board(board, scenes):
                 continue
             with Image.open(p) as im:
                 sw, sh = im.size
+            for r in s.get("redact", []):
+                if len(r) not in (4, 5) or min(r[:4]) < 0 or r[0] + r[2] > 1.001 or r[1] + r[3] > 1.001:
+                    fails.append(f"scene {i}: redact box {r} outside the image")
             f = s.get("focus")
             if f:
                 if len(f) != 4 or min(f) < 0 or f[0] + f[2] > 1.001 or f[1] + f[3] > 1.001 or f[2] <= 0 or f[3] <= 0:
@@ -273,6 +276,47 @@ def check_script(board):
     return fails, warns
 
 
+# References to other videos. Owner rule: only ever refer to LIVE videos (public, past publish time).
+_NUM = r"(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)"
+_DAY = r"(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)"
+VIDEO_REFS = [
+    r"\b(?:next|last|previous|earlier|first|second|third|upcoming|latest|other|future|followup|follow-up)\s+(?:video|episode|upload)s?\b",
+    r"\b(?:video|episode|ep\.?)\s*#?" + _NUM + r"\b",
+    r"\bnext time\b", r"\bin (?:my|our|the|this) (?:last|previous|next|first|other) (?:one|video|episode)\b",
+    r"\bsee you (?:on |next |this )?(?:" + _DAY + r"|next week|soon|then)\b",
+    r"\bcoming (?:up )?(?:on |this |next )?(?:" + _DAY + r"|next week|soon)\b",
+    r"^\s*next\s*:", r"\bwatch (?:this|that) (?:video|one) next\b",
+]
+
+
+def _texts(obj, skip=("type", "image", "url", "source", "section", "audio", "ref_video", "mode")):
+    if isinstance(obj, str):
+        yield obj
+    elif isinstance(obj, dict):
+        for k, v in obj.items():
+            if k not in skip:
+                yield from _texts(v, skip)
+    elif isinstance(obj, list):
+        for v in obj:
+            yield from _texts(v, skip)
+
+
+def check_video_refs(board, live_ids):
+    fails = []
+    items = [(f"scene {i}", s) for i, s in enumerate(board["scenes"])] + [("thumbnail", board.get("thumbnail", {}))]
+    for where, s in items:
+        ref = s.get("ref_video")
+        if ref and ref not in live_ids:
+            fails.append(f"{where}: ref_video {ref} is not live (draft/private/scheduled). Only live videos may be referenced")
+        for t in _texts(s):
+            for pat in VIDEO_REFS:
+                m = _re.search(pat, t, _re.I | _re.M)
+                if m and not (ref and ref in live_ids):
+                    fails.append(f"{where}: mentions another video ('{m.group(0).strip()}') without a live ref_video: remove it or point to a live video")
+                    break
+    return fails
+
+
 def contact_sheets(qa_dir, shots, per=12, cols=3):
     files = sorted(qa_dir.glob("scene-*.png"))
     try:
@@ -322,6 +366,12 @@ def main(board_path, out_dir):
     f2, w2 = check_script(board)
     fails += f2
     warns += w2
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from live_videos import get_live
+
+    live_ids = {v["id"] for v in get_live()}
+    fails += check_video_refs(board, live_ids)
+    stats["live_videos"] = len(live_ids)
     sheets = []
     if scenes and "--no-render" not in sys.argv:
         for old in qa_dir.glob("*.png"):

@@ -39,6 +39,8 @@ date you checked it. If you can't verify something, write "unverified" next to i
    2× Studio screenshot, a decision).
 
 ## Don'ts
+- Packages and scripts never mention videos that aren't live (drafts, private,
+  scheduled, planned). Check `python tools/live_videos.py` before referencing one.
 - Don't build or upload videos here (that's `AUTOMATION.md`).
 - Don't change the publish schedule or published.json.
 - Don't mark a package Ready with any unticked box.

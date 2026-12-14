@@ -47,6 +47,13 @@ mistakes), never by pretending.
   screenshots, AI-assisted script, TTS narration over animation and generated
   background music do not trigger it (playbook §10).
 - Never use photoreal AI images or video (YouTube now auto-labels them).
+- **Live videos only.** Never mention, show or point to a video that isn't live
+  (public and past its publish time): no drafts, private, scheduled or planned
+  videos, no "next video: …", no "video 2 is coming Friday", no "in my last video"
+  unless that video is live. Check with the API at build time
+  (`python tools/live_videos.py`); a scene that names or shows a video sets
+  `ref_video` to its id, and qa_visual.py fails anything else. End screens and
+  cards also link only to live videos.
 - Calm tone, no hype, no clickbait claims. Original wording only — never copy
   another creator's script or titles.
 - Not made for kids.
@@ -59,7 +66,8 @@ mistakes), never by pretending.
   Average sentence 10–16 words, max 25, with deliberate short/long variation.
   Segments of setup → tension → payoff every 60–120 s; beats joined by
   "but"/"therefore". Strongest segment first or second. Re-hooks near 3:00 and
-  6:00. End ≤ 15 s after the final payoff with one next-video pointer, no recap.
+  6:00. End ≤ 15 s after the final payoff with one pointer to a **live** video (see the
+  live-only rule), no recap; if no other video is live yet, end on the payoff + subscribe.
 - **Must include:** ≥ 1 real artefact per minute (C1), ≥ 3 first-person
   decisions with reasons (C2), ≥ 1 honest imperfection (C3), ≥ 1 calm opinion
   (C4), sources shown on screen for every quoted number (C6).
@@ -126,6 +134,9 @@ mistakes), never by pretending.
      before → after numbers, counters, chapter cards. Copy the format, never the content.
    - Every data scene that shows numbers has `source` (ours: "Hushwork YouTube
      Studio, <date>"; others: publisher + date). Never invent or round up numbers.
+   - Capture screenshots **without the mouse pointer** (our animated cursor is the
+     only one on screen; two pointers give the edit away) and blur (`redact`) any
+     title/thumbnail of a video that isn't live.
    - Screenshots must be ≥ 1400 px wide (capture at 2×). If you only have a
      low-res one, use a stats/chart graphic with the same real numbers instead.
      Don't set `aspect`: make_episode.py reads the real size from the file.
@@ -178,6 +189,7 @@ mistakes), never by pretending.
    - listen to the hook and 3 random 20 s stretches of the final mix: names,
      numbers and acronyms pronounced right, no robotic rhythm, no odd pauses or
      clipped words; fix pronunciations with misaki `[word](/IPA/)` and rebuild
+   - only one mouse pointer ever on screen; no non-live video titles/thumbnails visible
    - visuals vary like an edited video, not a template: no two consecutive scenes
      with the same layout, sizes and positions
    Write any problem down, fix the storyboard or studio code, rebuild, re-run

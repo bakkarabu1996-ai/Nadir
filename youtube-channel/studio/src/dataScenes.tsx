@@ -25,7 +25,7 @@ export const SourceTag: React.FC<{ source?: string }> = ({ source }) => {
   if (!source) return null;
   return (
     // bottom-right corner, clear of captions (centre) and of every scene's panels
-    <div style={{ position: "absolute", right: 90, bottom: 22, textAlign: "right", fontFamily: SANS, fontSize: 22, color: C.muted, opacity: interpolate(f, [10, 24], [0, 0.9], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }), letterSpacing: 0.5 }}>
+    <div style={{ position: "absolute", right: 90, bottom: 40, textAlign: "right", fontFamily: SANS, fontSize: 22, color: C.muted, opacity: interpolate(f, [10, 24], [0, 0.9], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }), letterSpacing: 0.5 }}>
       Source: {source}
     </div>
   );
@@ -37,7 +37,7 @@ const Heading: React.FC<{ text?: string; delay?: number }> = ({ text, delay = 0 
   if (!text) return null;
   const s = sp(f, fps, delay, 22);
   return (
-    <div style={{ fontFamily: SERIF, fontWeight: 800, fontSize: 64, color: C.cream, marginBottom: 44, opacity: s, transform: `translateY(${(1 - s) * 24}px)`, textAlign: "center", maxWidth: 1600 }}>
+    <div style={{ fontFamily: SERIF, fontWeight: 800, fontSize: 64, color: C.cream, marginBottom: 44, opacity: s, transform: `translateY(${(1 - s) * 24}px)`, textAlign: "center", maxWidth: 1600, textWrap: "balance" }}>
       {text}
     </div>
   );
@@ -166,9 +166,9 @@ export const Timeline: React.FC<{ heading: string; points: { when: string; what:
           const hl = i === (highlight ?? n - 1);
           const up = i % 2 === 0;
           return (
-            <div key={i} style={{ position: "absolute", left: x - 150, width: 300, top: 0, height: 380, opacity: s }}>
-              <div style={{ position: "absolute", left: 150 - 20, top: 153, width: 40, height: 40, borderRadius: "50%", background: hl ? C.amber : C.slate, border: `5px solid ${hl ? C.amber : C.sage}`, transform: `scale(${s})`, boxShadow: hl ? `0 0 30px ${C.amber}` : undefined }} />
-              <div style={{ position: "absolute", width: 300, textAlign: "center", top: up ? 40 : 222, transform: `translateY(${(1 - s) * (up ? 20 : -20)}px)` }}>
+            <div key={i} style={{ position: "absolute", left: x - 170, width: 340, top: 0, height: 380, opacity: s }}>
+              <div style={{ position: "absolute", left: 170 - 20, top: 153, width: 40, height: 40, borderRadius: "50%", background: hl ? C.amber : C.slate, border: `5px solid ${hl ? C.amber : C.sage}`, transform: `scale(${s})`, boxShadow: hl ? `0 0 30px ${C.amber}` : undefined }} />
+              <div style={{ position: "absolute", width: 340, textAlign: "center", textWrap: "balance", top: up ? 40 : 222, transform: `translateY(${(1 - s) * (up ? 20 : -20)}px)` }}>
                 <div style={{ fontFamily: SANS, fontWeight: 800, fontSize: 30, color: hl ? C.amber : C.sage, letterSpacing: 1 }}>{p.when}</div>
                 <div style={{ fontFamily: SANS, fontWeight: 600, fontSize: 30, color: C.cream, marginTop: 8, lineHeight: 1.2 }}>{p.what}</div>
               </div>
@@ -236,7 +236,7 @@ export const Progress: React.FC<{ heading: string; value: number; max: number; l
         </svg>
         <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center" }}>
           <div style={{ fontFamily: SERIF, fontWeight: 800, fontSize: 130, color: C.cream, lineHeight: 1 }}>{fmt(countUp(f, value, 10, Math.min(frames - 15, 70)))}{suffix}</div>
-          <div style={{ fontFamily: SANS, fontWeight: 600, fontSize: 32, color: C.muted, marginTop: 10 }}>of {fmt(max)}{suffix}</div>
+          {suffix === "%" && max === 100 ? null : <div style={{ fontFamily: SANS, fontWeight: 600, fontSize: 32, color: C.muted, marginTop: 10 }}>of {fmt(max)}{suffix}</div>}
         </div>
       </div>
       {label ? <div style={{ fontFamily: SANS, fontWeight: 700, fontSize: 42, color: C.cream, marginTop: 34, opacity: sp(f, fps, 30, 20) }}>{label}</div> : null}
@@ -297,7 +297,7 @@ export const ChapterCard: React.FC<{ number: number; title: string }> = ({ numbe
       </div>
       <div style={{ fontFamily: SANS, fontWeight: 800, fontSize: 30, letterSpacing: 10, color: C.amber, opacity: s }}>CHAPTER {number}</div>
       <div style={{ width: 520 * line, height: 4, background: `linear-gradient(90deg, transparent, ${C.amber}, transparent)`, margin: "26px 0" }} />
-      <div style={{ fontFamily: SERIF, fontWeight: 800, fontSize: 104, color: C.cream, textAlign: "center", maxWidth: 1500, lineHeight: 1.05, opacity: s, transform: `translateY(${(1 - s) * 30}px)` }}>{title}</div>
+      <div style={{ fontFamily: SERIF, fontWeight: 800, fontSize: 104, color: C.cream, textAlign: "center", maxWidth: 1500, lineHeight: 1.05, textWrap: "balance", opacity: s, transform: `translateY(${(1 - s) * 30}px)` }}>{title}</div>
     </AbsoluteFill>
   );
 };
