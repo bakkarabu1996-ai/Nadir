@@ -119,6 +119,37 @@ def check_board(board, scenes):
             if c < MIN_DATA_PER_CHAPTER:
                 fails.append(f"chapter '{name}': {c} data graphics (need >= {MIN_DATA_PER_CHAPTER})")
 
+    # --- roadmap strip: every chapter label must fit its share of the bar ---
+    # uses built frames when available (episode.json), else narration length as a proxy
+    src = scenes if scenes else board["scenes"]
+    dur = lambda sc: sc.get("frames") or max(1, len(sc.get("narration", "").split()))
+    total = sum(dur(sc) for sc in src) or 1
+    chaps = []
+    for i, sc in enumerate(src):
+        if i == 0 or sc.get("section"):
+            chaps.append([sc.get("tag") or sc.get("section") or "Intro", 0])
+        chaps[-1][1] += dur(sc)
+    if len(chaps) > 6:
+        fails.append(f"{len(chaps)} chapters: the roadmap strip holds 6 at most")
+    if len(chaps) > 1:
+        usable = 1740 - 18 * (len(chaps) - 1)
+        for name, fr in chaps:
+            need = (len(name) + 3) * 13.5  # 16 px caps + 3 px tracking + "01 "
+            have = usable * fr / total
+            if len(name) > 14:
+                fails.append(f"chapter label '{name}' is {len(name)} chars (max 14 for the roadmap)")
+            elif need > have:
+                fails.append(f"chapter '{name}' is too short for its roadmap label ({have:.0f}px < {need:.0f}px): shorten the label or merge chapters")
+    for i, sc in enumerate(board["scenes"]):
+        st = sc.get("stamp")
+        if st and len(st.get("text", "")) > 14:
+            fails.append(f"scene {i}: stamp '{st['text']}' too long (max 14)")
+        ct = sc.get("counter")
+        if ct and not (1 <= ct.get("n", 0) <= ct.get("of", 0) <= 9):
+            fails.append(f"scene {i}: counter {ct} invalid")
+        if sc.get("strike") and len(sc["strike"]) > 30:
+            fails.append(f"scene {i}: strike text too long (max 30)")
+
     # --- per-scene content ---
     def lim(i, key, text):
         if text is not None and len(str(text)) > LIMITS[key]:

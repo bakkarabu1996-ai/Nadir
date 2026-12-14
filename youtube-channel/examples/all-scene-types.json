@@ -190,7 +190,8 @@
    "highlight": [
     "number",
     "screen"
-   ]
+   ],
+   "strike": "Words on a slide"
   },
   {
    "type": "chapter",
@@ -204,7 +205,12 @@
    "source": "Hushwork frame study, Dec 2026",
    "total": 5,
    "filled": 4,
-   "label": "channels measured"
+   "label": "channels measured",
+   "counter": {
+    "label": "Benchmark",
+    "n": 1,
+    "of": 3
+   }
   },
   {
    "type": "progress",
@@ -213,7 +219,12 @@
    "value": 64,
    "max": 100,
    "suffix": "%",
-   "label": "of the time, the picture barely moves"
+   "label": "of the time, the picture barely moves",
+   "counter": {
+    "label": "Benchmark",
+    "n": 2,
+    "of": 3
+   }
   },
   {
    "type": "timeline",
@@ -233,7 +244,12 @@
     }
    ],
    "highlight": 1,
-   "source": "Hushwork frame study, Dec 2026"
+   "source": "Hushwork frame study, Dec 2026",
+   "counter": {
+    "label": "Benchmark",
+    "n": 3,
+    "of": 3
+   }
   },
   {
    "type": "delta",
@@ -246,7 +262,10 @@
     "value": 1,
     "when": "13 Dec"
    },
-   "source": "Hushwork YouTube Studio, 13 Dec 2026"
+   "source": "Hushwork YouTube Studio, 13 Dec 2026",
+   "stamp": {
+    "text": "First view"
+   }
   },
   {
    "type": "calendar",

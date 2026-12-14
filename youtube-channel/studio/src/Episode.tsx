@@ -235,7 +235,7 @@ const Captions: React.FC<{ text: string; frames: number }> = ({ text, frames }) 
   }
   if (!found) wi = chunks[ci].length - 1;
   return (
-    <div style={{ position: "absolute", bottom: 92, width: "100%", textAlign: "center", fontFamily: SANS, fontWeight: 700, fontSize: 58, lineHeight: 1.25 }}>
+    <div style={{ position: "absolute", bottom: 112, width: "100%", textAlign: "center", fontFamily: SANS, fontWeight: 700, fontSize: 58, lineHeight: 1.25 }}>
       <span style={{ background: "rgba(11,15,22,0.7)", padding: "10px 28px", borderRadius: 16, boxShadow: "0 10px 30px rgba(0,0,0,0.4)" }}>
         {chunks[ci].map((w, j) => (
           <span
@@ -300,29 +300,51 @@ const SceneShell: React.FC<{ scene: Scene; index: number }> = ({ scene, index })
       >
         <SceneView scene={scene} />
       </AbsoluteFill>
-      {scene.section ? (
-        <div
-          style={{
-            position: "absolute",
-            top: 56,
-            left: 90,
-            display: "flex",
-            alignItems: "center",
-            fontFamily: SANS,
-            fontWeight: 800,
-            fontSize: 24,
-            letterSpacing: 5,
-            color: C.sage,
-            opacity: interpolate(f, [6, 18], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }),
-          }}
-        >
-          <div style={{ width: 40, height: 3, background: C.amber, marginRight: 16 }} />
-          {scene.section.toUpperCase()}
-        </div>
-      ) : null}
       {scene.caption ? <Captions text={scene.caption} frames={scene.frames} /> : null}
       {scene.type === "chapter" && index > 0 ? <Sweep /> : null}
     </AbsoluteFill>
+  );
+};
+
+// ---------- Roadmap strip (format from the mr miro study) ----------
+// Every chapter named along the bottom; the current one bright with its bar filling,
+// past ones done, future ones dim. Viewers always know where they are and what's left.
+export const chapterRanges = (scenes: Scene[]) => {
+  const out: { label: string; from: number; to: number }[] = [];
+  let t = 0;
+  scenes.forEach((sc, i) => {
+    if (i === 0 || sc.section) out.push({ label: sc.tag ?? sc.section ?? "Intro", from: t, to: t });
+    t += sc.frames;
+    out[out.length - 1].to = t;
+  });
+  return out;
+};
+
+const Roadmap: React.FC<{ scenes: Scene[] }> = ({ scenes }) => {
+  const f = useCurrentFrame();
+  const chapters = chapterRanges(scenes);
+  const show = interpolate(f, [10, 30], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  return (
+    <div style={{ position: "absolute", left: 90, right: 90, bottom: 16, display: "flex", gap: 18, opacity: show }}>
+      {chapters.map((c, i) => {
+        const p = Math.max(0, Math.min(1, (f - c.from) / (c.to - c.from)));
+        const now = f >= c.from && f < c.to;
+        const done = f >= c.to;
+        return (
+          <div key={i} style={{ flex: `${c.to - c.from} 1 0`, minWidth: 0 }}>
+            <div style={{ fontFamily: SANS, fontWeight: 800, fontSize: 16, letterSpacing: 3, whiteSpace: "nowrap", marginBottom: 8,
+              color: now ? C.cream : done ? C.sage : C.muted, opacity: now ? 0.95 : done ? 0.6 : 0.4 }}>
+              <span style={{ color: now ? C.amber : undefined, marginRight: 10 }}>{String(i + 1).padStart(2, "0")}</span>
+              {c.label.toUpperCase()}
+            </div>
+            <div style={{ height: 4, borderRadius: 2, background: "rgba(244,241,234,0.12)", overflow: "hidden" }}>
+              <div style={{ height: "100%", width: `${p * 100}%`, background: now ? C.amber : C.sage, opacity: now ? 1 : 0.7,
+                boxShadow: now ? `0 0 12px ${C.amber}` : undefined }} />
+            </div>
+          </div>
+        );
+      })}
+    </div>
   );
 };
 
@@ -350,7 +372,11 @@ export const Episode: React.FC<{ data: EpisodeData }> = ({ data }) => {
           </Sequence>
         );
       })}
-      <div style={{ position: "absolute", bottom: 0, left: 0, height: 6, width: `${(f / durationInFrames) * 100}%`, background: `linear-gradient(90deg, ${C.sage}, ${C.amber})`, boxShadow: `0 0 16px ${C.amber}` }} />
+      {chapterRanges(data.scenes).length > 1 ? (
+        <Roadmap scenes={data.scenes} />
+      ) : (
+        <div style={{ position: "absolute", bottom: 0, left: 0, height: 6, width: `${(f / durationInFrames) * 100}%`, background: `linear-gradient(90deg, ${C.sage}, ${C.amber})`, boxShadow: `0 0 16px ${C.amber}` }} />
+      )}
       <div style={{ position: "absolute", top: 50, right: 90, fontFamily: SANS, fontWeight: 800, fontSize: 24, color: C.cream, opacity: 0.55, letterSpacing: 1 }}>
         HUSHWORK
       </div>

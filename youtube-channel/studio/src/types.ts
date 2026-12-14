@@ -3,7 +3,7 @@ type Src = { source?: string };
 
 export type Scene =
   | Base & { type: "title"; title: string; kicker?: string }
-  | Base & { type: "statement"; text: string; highlight?: string[] }
+  | Base & { type: "statement"; text: string; highlight?: string[]; strike?: string } // strike = old idea crossed out first
   | Base & Src & { type: "list"; heading: string; items: string[] }
   | Base & Src & { type: "number"; value: number; label: string; prefix?: string; suffix?: string }
   | Base & Src & { type: "dashboard"; channel: string; stats: { label: string; value: string }[] }
@@ -46,9 +46,12 @@ export type Scene =
 type Base = {
   frames: number;
   audio?: string; // file in public/
-  section?: string;
+  section?: string; // full chapter title (YouTube chapters)
+  tag?: string; // short on-screen roadmap label (max 14 chars); defaults to section
   chapter?: number; // filled in by make_episode.py
   caption?: string; // narration text, shown as subtitles
+  stamp?: { text: string; at?: number }; // verdict stamp, e.g. "FIRST VIEW"; at = frame in scene
+  counter?: { label: string; n: number; of: number }; // "BENCHMARK 2/3" for list chapters
 };
 
 export type EpisodeData = {

@@ -129,9 +129,20 @@ mistakes), never by pretending.
      statement (with `highlight` words), punch (2–4 words, optional blurred
      `image`), list (≤ 4 items), flow (2–4 steps), calendar, chapter (big chapter
      card: put one at the start of each chapter, ColdFusion style), outro.
-   - These copy formats proven by top channels (research/frame_study_observations.md):
+   - These copy formats proven by top channels (research/frame_study_observations.md,
+     research/miromotions_study.md):
      proof on screen, zoom to the real number, highlighted source documents,
      before → after numbers, counters, chapter cards. Copy the format, never the content.
+   - Beats on any scene (mr miro formats):
+     - `stamp: {text}` (≤ 14 chars): a verdict that lands with a thud, e.g. "FIRST VIEW". Use
+       ≤ 2 per video, only on a real turning point.
+     - `counter: {label, n, of}` on each item of a list chapter ("BENCHMARK 2/3").
+     - Statement `strike`: the old idea is crossed out, then the new line builds in.
+   - Roadmap strip: every chapter is named along the bottom automatically. Give each
+     `section` (full YouTube chapter title) a short `tag` (≤ 14 chars, e.g. "The plan")
+     for the strip.
+   - Hook (first 30–40 s) = a proof story: the biggest real number on screen within
+     3 s, then the turn (a stamp or contrast pair), then "here's what I found".
    - Every data scene that shows numbers has `source` (ours: "Hushwork YouTube
      Studio, <date>"; others: publisher + date). Never invent or round up numbers.
    - Capture screenshots **without the mouse pointer** (our animated cursor is the

@@ -3,6 +3,7 @@ import { AbsoluteFill, Img, interpolate, random, spring, staticFile, useCurrentF
 import { C, SANS, SERIF } from "./theme";
 import type { Scene } from "./types";
 import { Bars, ChapterCard, Compare, Delta, Progress, SourceCard, SourceTag, Stats, Timeline, Waffle } from "./dataScenes";
+import { Counter, Stamp, Strike } from "./beats";
 
 const useSpring = (delay = 0, damping = 18) => {
   const f = useCurrentFrame();
@@ -63,7 +64,7 @@ const Title: React.FC<{ title: string; kicker?: string }> = ({ title, kicker }) 
   );
 };
 
-const Statement: React.FC<{ text: string; highlight?: string[] }> = ({ text, highlight = [] }) => {
+const Statement: React.FC<{ text: string; highlight?: string[]; strike?: string; frames?: number }> = ({ text, highlight = [], strike, frames = 90 }) => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
   const words = text.split(" ");
@@ -71,9 +72,10 @@ const Statement: React.FC<{ text: string; highlight?: string[] }> = ({ text, hig
   const size = text.length < 50 ? 92 : text.length < 100 ? 74 : 60;
   return (
     <Center>
+      {strike ? <Strike text={strike} frames={frames} /> : null}
       <div style={{ fontFamily: SERIF, fontWeight: 600, fontSize: size, lineHeight: 1.2, color: C.cream, maxWidth: 1550, textWrap: "balance" }}>
         {words.map((w, i) => {
-          const p = spring({ frame: f - i * 3, fps, config: { damping: 16 } });
+          const p = spring({ frame: f - (strike ? 30 : 0) - i * 3, fps, config: { damping: 16 } });
           const clean = w.toLowerCase().replace(/[^a-z0-9%]/g, "");
           const isHl = hl.some((h) => h.split(" ").includes(clean));
           return (
@@ -593,6 +595,8 @@ export const SceneView: React.FC<{ scene: Scene }> = ({ scene }) => (
   <>
     <SceneBody scene={scene} />
     {"source" in scene ? <SourceTag source={scene.source} /> : null}
+    {scene.counter ? <Counter {...scene.counter} /> : null}
+    {scene.stamp ? <Stamp text={scene.stamp.text} at={scene.stamp.at} frames={scene.frames} /> : null}
   </>
 );
 
@@ -627,7 +631,7 @@ const SceneBody: React.FC<{ scene: Scene }> = ({ scene }) => {
     case "title":
       return <Title title={scene.title} kicker={scene.kicker} />;
     case "statement":
-      return <Statement text={scene.text} highlight={scene.highlight} />;
+      return <Statement text={scene.text} highlight={scene.highlight} strike={scene.strike} frames={scene.frames} />;
     case "list":
       return <List heading={scene.heading} items={scene.items} frames={scene.frames} />;
     case "number":

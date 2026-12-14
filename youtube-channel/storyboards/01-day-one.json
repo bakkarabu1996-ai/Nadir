@@ -26,7 +26,7 @@
       "focus": [0.22, 0.06, 0.68, 0.44], "label": "Day 1",
       "narration": "Welcome to Hushwork. Faceless YouTube, minus the hype.", "pause": 0.7 },
 
-    { "type": "list", "section": "Why faceless, why now", "heading": "Why people go faceless",
+    { "type": "list", "section": "Why faceless, why now", "tag": "Why faceless", "heading": "Why people go faceless",
       "items": ["No camera", "A job that wouldn't love it", "Let the work speak"],
       "narration": "Let's be honest about why faceless channels are attractive. Some people don't want to be on camera. Some have jobs that wouldn't love it. Some just prefer to let the work speak." },
     { "type": "flow", "heading": "What AI can help with now", "steps": ["Research", "Script", "Voice", "Visuals"],
@@ -38,7 +38,7 @@
     { "type": "punch", "text": "Can it be worth watching?",
       "narration": "So the real question isn't, can you make a faceless channel. It's: can you make one people actually want to watch?" },
 
-    { "type": "title", "section": "The three rules", "title": "Three rules", "kicker": "Hold me to them",
+    { "type": "title", "section": "The three rules", "tag": "The rules", "title": "Three rules", "kicker": "Hold me to them",
       "narration": "Before we start, I'm setting three rules for myself. Hold me to them.", "pause": 0.3 },
     { "type": "screen", "image": "screens/studio-insights.jpg", "aspect": 2.108,
       "focus": [0.70, 0.60, 0.28, 0.17], "label": "Rule 1: Real numbers only",
@@ -48,7 +48,7 @@
     { "type": "punch", "text": "Rule 3: calm over loud",
       "narration": "Rule three. Calm over loud. No red arrows. No shocked faces. Just clear explanations at a pace you can follow." },
 
-    { "type": "flow", "section": "What we're building", "heading": "The plan", "steps": ["Pick a niche", "Choose a format", "Make 10 videos"],
+    { "type": "flow", "section": "What we're building", "tag": "The plan", "heading": "The plan", "steps": ["Pick a niche", "Choose a format", "Make 10 videos"],
       "narration": "So what am I building? This channel, where I teach what I learn, and alongside it, a separate faceless channel as the experiment." },
     { "type": "screen", "image": "screens/studio-customisation.jpg", "aspect": 2.108,
       "focus": [0.14, 0.29, 0.16, 0.44], "label": "Set up from scratch",
@@ -63,7 +63,7 @@
     { "type": "statement", "text": "YouTube needs data to know who your videos are for.", "highlight": ["data"],
       "narration": "It's quitting before YouTube has enough information to know who your videos are for." },
 
-    { "type": "calendar", "section": "How to follow along", "heading": "New videos every week", "days": ["Tue", "Fri"],
+    { "type": "calendar", "section": "How to follow along", "tag": "Follow along", "heading": "New videos every week", "days": ["Tue", "Fri"],
       "narration": "New videos come out every Tuesday and Friday." },
     { "type": "dashboard", "channel": "Hushwork", "stats": [{ "label": "Monthly update", "value": "Real" }, { "label": "Hype", "value": "0" }, { "label": "Hidden flops", "value": "0" }],
       "narration": "And at the end of every month, an honest update. Views, watch time, subscribers, what worked, and what I'd do differently." },

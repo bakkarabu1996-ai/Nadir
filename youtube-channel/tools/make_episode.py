@@ -53,6 +53,9 @@ def sfx_cues(scenes):
             cues.append({"file": "sfx/click.wav", "frame": start + sc["clickAt"], "volume": SFX_VOLUME["click"]})
         if sc["type"] == "punch":
             cues.append({"file": "sfx/hit.wav", "frame": start, "volume": SFX_VOLUME["hit"]})
+        if sc.get("stamp"):  # same frame rule as beats.tsx Stamp
+            at = sc["stamp"].get("at", round(sc["frames"] * 0.45))
+            cues.append({"file": "sfx/hit.wav", "frame": start + at, "volume": SFX_VOLUME["hit"]})
         start += sc["frames"]
     return cues
 
