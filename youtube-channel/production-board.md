@@ -13,9 +13,11 @@ A package is **Ready** only when every box below is ticked:
 - [ ] Hook (first 30 s) written; chapter outline with a payoff per chapter
 - [ ] Graphic plan: ≥ 45% data scenes, ≥ 2 per chapter, formats from the frame study
 - [ ] Competitor check: top 5 existing videos on this topic, what they miss, how ours is better
+- [ ] Live-only: no mention of any of our videos that isn't public yet (`tools/live_videos.py`)
 
 | # | Working title | Pillar | Publish | Status | Notes |
 |---|---|---|---|---|---|
+| 1 | Day One (uploaded, **Private**) | Diary | Owner decides | Needs rebuild before it goes public | Uploaded cut fails the new QA gate (36% data, 890 px dashboard shots) and its audio says "in the next video"; script/storyboard fixed. Needs a sharp 2× Studio dashboard recapture |
 | 2 | Why Most Faceless Channels Die Before Video 10 | Algorithm | Tue 15 Dec 2026 | Researching | Draft script in scripts/02; unsourced claims ("millions of channels") must be sourced or cut |
 | 3 | The 4 Faceless Niches That Still Work in 2027 (and 3 That Don't) | Calm Tutorial | Fri 18 Dec 2026 | Idea | Draft script in scripts/03; needs niche RPM/competition data with sources |
 | 4 | How This Channel Grew With Only 12 Videos | Autopsy | Tue 22 Dec 2026 | Idea | Pick a real channel; verify every number from public pages |
