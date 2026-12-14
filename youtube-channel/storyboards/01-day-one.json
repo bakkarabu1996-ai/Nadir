@@ -55,7 +55,7 @@
       "narration": "Same process for both. Starting from a blank channel." },
     { "type": "list", "heading": "How we'll pick the niche",
       "items": ["What people search for", "How many channels serve them", "Is it worth the effort?"],
-      "narration": "The niche gets decided in the next video, with a simple method you can copy. What are people searching for? How many channels serve them? And is it worth the effort?" },
+      "narration": "The niche gets picked with a simple method you can copy. What are people searching for? How many channels serve them? And is it worth the effort?" },
     { "type": "number", "value": 10, "label": "videos before judging anything",
       "narration": "Then we commit to ten videos. Not one. Not three. Ten." },
     { "type": "punch", "text": "Most channels quit too early",

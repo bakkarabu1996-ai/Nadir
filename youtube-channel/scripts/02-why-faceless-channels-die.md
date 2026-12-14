@@ -95,4 +95,4 @@ Commit to ten videos before judging. Choose a niche with fifty ideas. Copy struc
 
 None of it is exciting. All of it works better than giving up at video three.
 
-On this channel, we're on video two of our own ten. See you Friday.
+We've committed to our own ten, and every number goes on screen as it comes in.

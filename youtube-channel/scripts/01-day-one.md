@@ -71,7 +71,7 @@ Two things, running side by side.
 
 The first is this channel — Hushwork — where I'll teach what I learn.
 
-The second is a separate faceless channel that I'll use as the experiment. The niche will be decided in the next video, using a simple method you can copy: we'll look at what people are already searching for, how many channels are serving them, and whether the videos in that niche earn enough to be worth the effort.
+The second is a separate faceless channel that I'll use as the experiment. The niche gets picked with a simple method you can copy: we'll look at what people are already searching for, how many channels are serving them, and whether the videos in that niche earn enough to be worth the effort.
 
 Then we'll commit to ten videos. Not one. Not three. Ten.
 

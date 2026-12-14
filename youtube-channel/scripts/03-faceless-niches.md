@@ -38,7 +38,7 @@ For every niche, I ask three questions.
 
 **One: are people searching or browsing for this?** Look at YouTube search suggestions and the view counts on small channels in the niche. If channels under 10,000 subscribers are getting videos with 50,000 views, there's demand that the big channels aren't fully covering.
 
-**Two: is there a "next video"?** Can I write fifty titles? We covered this last time.
+**Two: is there a "next video"?** Can I write fifty titles? If you can't, the niche runs dry fast.
 
 **Three: does it pay enough for the effort?** Advertisers pay different amounts for different audiences. Finance, software, and education usually pay more per view than entertainment or gaming.
 
@@ -98,8 +98,6 @@ Videos that are entirely generated images, generated voice, and generated script
 
 *(Visual: return to the map, zooming in on a single point.)*
 
-So for our experiment channel, we're choosing from these four, using the three-question test — on screen, in the next video, with the real search data.
+So for our experiment channel, we're choosing from these four, using the three-question test, with the real search data on screen.
 
 If you're choosing too, write your niche and your fifty-title count in the comments. Let's see who gets to fifty.
-
-See you Tuesday.

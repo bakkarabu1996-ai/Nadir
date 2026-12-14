@@ -280,12 +280,15 @@ def check_script(board):
 _NUM = r"(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)"
 _DAY = r"(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)"
 VIDEO_REFS = [
-    r"\b(?:next|last|previous|earlier|first|second|third|upcoming|latest|other|future|followup|follow-up)\s+(?:video|episode|upload)s?\b",
-    r"\b(?:video|episode|ep\.?)\s*#?" + _NUM + r"\b",
-    r"\bnext time\b", r"\bin (?:my|our|the|this) (?:last|previous|next|first|other) (?:one|video|episode)\b",
-    r"\bsee you (?:on |next |this )?(?:" + _DAY + r"|next week|soon|then)\b",
+    # references to OUR other videos (generic talk like "your first video gets 40 views" is fine)
+    r"\b(?:my|our|this channel's)\s+(?:\w+\s+){0,2}(?:video|episode|upload)s?\b",
+    r"\b(?:in|from|on) (?:the|my|our|this) (?:last|previous|next|earlier|other|first) (?:one|video|episode)\b",
+    r"\b(?:next|last|previous) time\b", r"\bwe (?:covered|talked about|showed|looked at) (?:this|that|it) (?:before|earlier|last)\b",
+    r"\bwe(?:'re| are) (?:now )?on (?:video|episode)\b", r"\b(?:video|episode) (?:\d+|two|three|four|five) (?:is|comes|drops|goes live|will)\b",
+    r"\bsee you (?:on |next |this )?(?:" + _DAY + r"|next week|soon|then|in the next)\b",
     r"\bcoming (?:up )?(?:on |this |next )?(?:" + _DAY + r"|next week|soon)\b",
-    r"^\s*next\s*:", r"\bwatch (?:this|that) (?:video|one) next\b",
+    r"^\s*next\s*:", r"\bwatch (?:this|that) (?:video|one) next\b", r"\bin the next (?:video|episode|one)\b",
+    r"^\s*(?:video|episode|ep\.?)\s*#?\d+\s*$",  # an on-screen label that is just "Video 1"
 ]
 
 
