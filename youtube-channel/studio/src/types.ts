@@ -12,7 +12,7 @@ export type Scene =
   | Base & { type: "outro"; text: string; sub?: string }
   // Real screenshot (file in public/), zoom towards focus box [x, y, w, h] in 0–1 units of the image.
   // srcW/srcH are filled in by make_episode.py from the real file; never set them by hand.
-  | Base & { type: "screen"; image: string; focus?: [number, number, number, number]; label?: string; aspect?: number; srcW?: number; srcH?: number; clickAt?: number;
+  | Base & { type: "screen"; image: string; focus?: [number, number, number, number]; label?: string; aspect?: number; srcW?: number; srcH?: number; clickAt?: number; pointAt?: [number, number];
       // "document": real source page, the focus sentence highlighted, everything else blurred (Sunny V2 style)
       mode?: "app" | "document"; url?: string;
       // boxes [x,y,w,h] 0–1 to blur out (e.g. titles of videos that are not live);

@@ -349,7 +349,7 @@ export const screenGeometry = (srcW: number, srcH: number, focus?: [number, numb
   return { W, H, z };
 };
 
-const Screen: React.FC<{ image: string; focus?: [number, number, number, number]; label?: string; frames: number; srcW?: number; srcH?: number; aspect?: number; clickAt?: number; mode?: "app" | "document"; url?: string; redact?: (number | string)[][] }> = ({ image, focus, label, frames, srcW, srcH, aspect = 16 / 9, clickAt: clickAtProp, mode, url, redact = [] }) => {
+const Screen: React.FC<{ image: string; focus?: [number, number, number, number]; label?: string; frames: number; srcW?: number; srcH?: number; aspect?: number; clickAt?: number; pointAt?: [number, number]; mode?: "app" | "document"; url?: string; redact?: (number | string)[][] }> = ({ image, focus, label, frames, srcW, srcH, aspect = 16 / 9, clickAt: clickAtProp, pointAt, mode, url, redact = [] }) => {
   const f = useCurrentFrame();
   const { W, H, z } = screenGeometry(srcW ?? 1640, srcH ?? Math.round(1640 / aspect), focus);
   const BAR = 44;
@@ -365,6 +365,11 @@ const Screen: React.FC<{ image: string; focus?: [number, number, number, number]
   const panX = clampPan((0.5 - cx) * W * e, W);
   const panY = clampPan((0.5 - cy) * H * e, H);
   const box = focus ? interpolate(f, [zoomStart + 20, zoomStart + 34], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) : 0;
+  // keep the highlighted box above the caption band: if the zoom leaves it low in the frame,
+  // the whole window rises with the zoom (its bottom edge shows, like a window being lifted)
+  const cardTop = (1080 - (H + BAR)) / 2;
+  const boxBottom = focus ? cardTop + BAR + H / 2 + scale * ((focus[1] + focus[3]) * H - H / 2 + panY) + 16 : 0;
+  const lift = Math.min(260, Math.max(0, boxBottom - 830));
   const doc = mode === "document";
   const mark = interpolate(f, [zoomStart + 18, zoomStart + 36], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   const s = useSpring(0, 20);
@@ -373,8 +378,12 @@ const Screen: React.FC<{ image: string; focus?: [number, number, number, number]
   const clickAt = clickAtProp ?? Math.max(16, zoomStart - 8);
   const ct = interpolate(f, [6, clickAt], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   const ce = 1 - Math.pow(1 - ct, 3);
-  const curX = interpolate(ce, [0, 1], [W * 0.85, cx * W]) + Math.sin(ce * Math.PI) * 60;
-  const curY = interpolate(ce, [0, 1], [H * 0.9, cy * H]);
+  // the pointer stops just outside the highlighted box (never on top of the words it points at);
+  // pointAt overrides it with an exact spot in 0–1 image units
+  const tipX = pointAt ? pointAt[0] : focus ? Math.min(0.97, focus[0] + focus[2] + 0.01) : 0.5;
+  const tipY = pointAt ? pointAt[1] : focus ? Math.min(0.97, cy + focus[3] * 0.1) : 0.5;
+  const curX = interpolate(ce, [0, 1], [W * 0.85, tipX * W]) + Math.sin(ce * Math.PI) * 60;
+  const curY = interpolate(ce, [0, 1], [H * 0.9, tipY * H]);
   const click = interpolate(f, [clickAt, clickAt + 14], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   const tilt = interpolate(f, [0, frames], [4, -2]);
   return (
@@ -387,7 +396,7 @@ const Screen: React.FC<{ image: string; focus?: [number, number, number, number]
           overflow: "hidden",
           boxShadow: `0 50px 140px rgba(0,0,0,0.65), 0 0 80px rgba(232,163,61,${0.12 + 0.12 * box})`,
           border: "1px solid rgba(255,255,255,0.12)",
-          transform: `translateY(${(1 - s) * 80}px) rotateX(${(1 - s) * 14 + tilt * 0.4}deg) rotateY(${tilt}deg)`,
+          transform: `translateY(${(1 - s) * 80 - lift}px) rotateX(${(1 - s) * 14 + tilt * 0.4}deg) rotateY(${tilt}deg)`,
           opacity: s,
           position: "relative",
           background: "#0f0f0f",
@@ -408,7 +417,7 @@ const Screen: React.FC<{ image: string; focus?: [number, number, number, number]
               {/* frosted blur over things we must not show (e.g. titles of videos that aren't live) */}
               {redact.map((r, k) => (
                 // [x,y,w,h] = frosted blur; [x,y,w,h,"#0f0f0f"] = solid patch in the sampled background colour (invisible)
-                <div key={`r${k}`} style={{ position: "absolute", left: (r[0] as number) * W, top: (r[1] as number) * H, width: (r[2] as number) * W, height: (r[3] as number) * H, ...(typeof r[4] === "string" ? { background: r[4] } : { backdropFilter: "blur(9px)", WebkitBackdropFilter: "blur(9px)", background: "rgba(22,26,34,0.45)", borderRadius: 8 }) }} />
+                <div key={`r${k}`} style={{ position: "absolute", left: (r[0] as number) * W, top: (r[1] as number) * H, width: (r[2] as number) * W, height: (r[3] as number) * H, ...(typeof r[4] === "string" ? { background: r[4] } : { backdropFilter: "blur(18px)", WebkitBackdropFilter: "blur(18px)", background: "rgba(22,26,34,0.6)", borderRadius: 8 }) }} />
               ))}
               {doc && focus ? (
                 <>
@@ -621,7 +630,7 @@ const SceneBody: React.FC<{ scene: Scene }> = ({ scene }) => {
     case "source":
       return <SourceCard publisher={scene.publisher} quote={scene.quote} date={scene.date} url={scene.url} />;
     case "screen":
-      return <Screen image={scene.image} focus={scene.focus} label={scene.label} frames={scene.frames} srcW={scene.srcW} srcH={scene.srcH} aspect={scene.aspect} clickAt={scene.clickAt} mode={scene.mode} url={scene.url} redact={scene.redact} />;
+      return <Screen image={scene.image} focus={scene.focus} label={scene.label} frames={scene.frames} srcW={scene.srcW} srcH={scene.srcH} aspect={scene.aspect} clickAt={scene.clickAt} pointAt={scene.pointAt} mode={scene.mode} url={scene.url} redact={scene.redact} />;
     case "punch":
       return <Punch text={scene.text} image={scene.image} />;
     case "network":

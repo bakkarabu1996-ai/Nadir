@@ -141,6 +141,11 @@ mistakes), never by pretending.
    - Roadmap strip: every chapter is named along the bottom automatically. Give each
      `section` (full YouTube chapter title) a short `tag` (≤ 14 chars, e.g. "The plan")
      for the strip.
+   - Continuous canvas (automatic, Episode.tsx): scenes never dip to an empty
+     background. Data to data, the camera pans along one board (content slides,
+     background follows at a slower rate); into or out of a chapter card it zooms
+     through. The outgoing scene clears before the next lands (no doubled text).
+     Timing stays locked to the voice; there's nothing to set per scene.
    - Hook (first 30–40 s) = a proof story: the biggest real number on screen within
      3 s, then the turn (a stamp or contrast pair), then "here's what I found".
    - Every data scene that shows numbers has `source` (ours: "Hushwork YouTube
@@ -151,6 +156,17 @@ mistakes), never by pretending.
    - Screenshots must be ≥ 1400 px wide (capture at 2×). If you only have a
      low-res one, use a stats/chart graphic with the same real numbers instead.
      Don't set `aspect`: make_episode.py reads the real size from the file.
+     The built-in browser's own screenshot tool downsizes; for a 2× capture grab
+     the app window's physical pixels (DPI-aware Windows screen copy) and crop to
+     the page. Crop so private test views ("Summary, last 28 days") are out of
+     frame: at the pane's natural width Studio stacks the analytics card below
+     the fold. Blur (`redact`) anything showing a real person (e.g. the Creator
+     Insider card).
+   - The animated pointer stops just right of the focus box. If that lands on
+     text, set `pointAt: [x, y]` (0–1 image units) on a clear spot next to the
+     thing it marks. Check the QA still: a pointer over words looks sloppy.
+   - A focus box low in the screenshot is fine: the window lifts as it zooms so the
+     box stays above the captions.
    - Thumbnail with an `image` needs `focus` (the exact number/label the arrow
      points at); the arrow is drawn to it automatically. Put a `section` on the first scene of each chapter (4–6 chapters). Set
    a new `music_seed`. Split any narration over ~20 words across two scenes or

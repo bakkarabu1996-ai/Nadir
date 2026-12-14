@@ -2,6 +2,7 @@ import React from "react";
 import {
   AbsoluteFill,
   Audio,
+  Easing,
   Sequence,
   interpolate,
   random,
@@ -16,13 +17,37 @@ import { SceneView } from "./scenes";
 
 const FADE = 9;
 
+// ---------- Continuous canvas: scenes hand over without a dip to background ----------
+// The outgoing scene keeps moving for OVL frames past its end while the next one arrives
+// (its timing stays locked to the voice). Between data scenes the camera pans along one
+// board; in and out of chapter cards it zooms through. The background travels with the
+// camera at a slower rate (parallax), so a pan reads as one space, not a slide change.
+export const OVL = 12;
+const PAN = 280; // px the scenes travel
+const PAN_BG = 160; // px the camera moves the background per pan
+const ease = (t: number) => Easing.bezier(0.65, 0, 0.35, 1)(Math.max(0, Math.min(1, t)));
+type Kind = "none" | "pan" | "zoom";
+const transitionInto = (scenes: Scene[], k: number): Kind =>
+  k === 0 ? "none" : scenes[k].type === "chapter" || scenes[k - 1].type === "chapter" ? "zoom" : "pan";
+const cameraX = (scenes: Scene[], absF: number) => {
+  let t = 0;
+  let x = 0;
+  scenes.forEach((sc, k) => {
+    if (transitionInto(scenes, k) === "pan") x += PAN_BG * ease((absF - t) / OVL);
+    t += sc.frames;
+  });
+  return x;
+};
+const wrap = (v: number, m: number) => ((v % m) + m) % m;
+
 // ---------- Background: deep space with glowing perspective grid, particles, light rays ----------
-const Particles: React.FC = () => {
+const Particles: React.FC<{ cam: number }> = ({ cam }) => {
   const f = useCurrentFrame();
   return (
     <>
       {new Array(70).fill(0).map((_, i) => {
-        const x = random(`x${i}`) * 1920;
+        const depth = 0.35 + random(`d${i}`) * 0.9; // nearer particles move more with the camera
+        const x = wrap(random(`x${i}`) * 2100 - cam * depth, 2100) - 90;
         const speed = 0.2 + random(`s${i}`) * 0.6;
         const y = 1080 - ((random(`y${i}`) * 1200 + f * speed) % 1200);
         const size = 2 + random(`r${i}`) * 5;
@@ -59,10 +84,11 @@ const LOOKS = [
   { base: "#2B3326", blobs: [C.sage, "#C9B458", "#4E6B45"], motif: "dots" },
 ] as const;
 
-const Motif: React.FC<{ kind: string; tint: string }> = ({ kind, tint }) => {
+const Motif: React.FC<{ kind: string; tint: string; cam: number }> = ({ kind, tint, cam }) => {
   const f = useCurrentFrame();
   if (kind === "grid") {
     const shift = (f * 1.2) % 80;
+    const side = wrap(-cam * 0.55, 80);
     return (
       <div style={{ position: "absolute", left: -600, right: -600, bottom: -40, height: 560, perspective: 600, overflow: "hidden" }}>
         <div
@@ -73,7 +99,7 @@ const Motif: React.FC<{ kind: string; tint: string }> = ({ kind, tint }) => {
             transformOrigin: "50% 100%",
             backgroundImage: `linear-gradient(${tint}59 2px, transparent 2px), linear-gradient(90deg, ${tint}59 2px, transparent 2px)`,
             backgroundSize: "80px 80px",
-            backgroundPosition: `0 ${shift}px`,
+            backgroundPosition: `${side}px ${shift}px`,
             maskImage: "linear-gradient(to top, black 10%, transparent 85%)",
             WebkitMaskImage: "linear-gradient(to top, black 10%, transparent 85%)",
           }}
@@ -87,7 +113,7 @@ const Motif: React.FC<{ kind: string; tint: string }> = ({ kind, tint }) => {
         style={{
           backgroundImage: `radial-gradient(${tint}40 2px, transparent 2.5px)`,
           backgroundSize: "44px 44px",
-          backgroundPosition: `${(f * 0.4) % 44}px ${(f * 0.25) % 44}px`,
+          backgroundPosition: `${wrap(f * 0.4 - cam * 0.45, 44)}px ${(f * 0.25) % 44}px`,
           maskImage: "radial-gradient(ellipse at 50% 60%, black 0%, transparent 75%)",
           WebkitMaskImage: "radial-gradient(ellipse at 50% 60%, black 0%, transparent 75%)",
         }}
@@ -111,7 +137,7 @@ const Motif: React.FC<{ kind: string; tint: string }> = ({ kind, tint }) => {
     <AbsoluteFill
       style={{
         backgroundImage: `repeating-linear-gradient(135deg, ${tint}1F 0 2px, transparent 2px 64px)`,
-        backgroundPosition: `${(f * 0.6) % 90}px 0`,
+        backgroundPosition: `${wrap(f * 0.6 - cam * 0.45, 90)}px 0`,
         maskImage: "radial-gradient(ellipse at 50% 50%, black 0%, transparent 80%)",
         WebkitMaskImage: "radial-gradient(ellipse at 50% 50%, black 0%, transparent 80%)",
       }}
@@ -119,7 +145,7 @@ const Motif: React.FC<{ kind: string; tint: string }> = ({ kind, tint }) => {
   );
 };
 
-const Background: React.FC<{ look?: number }> = ({ look = 0 }) => {
+const Background: React.FC<{ look?: number; cam?: number }> = ({ look = 0, cam = 0 }) => {
   const f = useCurrentFrame();
   const L = LOOKS[look % LOOKS.length];
   const blob = (x: number, y: number, r: number, color: string, speed: number, phase: number, op = 0.35) => {
@@ -159,8 +185,8 @@ const Background: React.FC<{ look?: number }> = ({ look = 0 }) => {
           WebkitMaskImage: "radial-gradient(circle at 50% 50%, black 0%, transparent 60%)",
         }}
       />
-      <Motif kind={L.motif} tint={L.blobs[0]} />
-      <Particles />
+      <Motif kind={L.motif} tint={L.blobs[0]} cam={cam} />
+      <Particles cam={cam} />
       <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(0,0,0,0.6) 100%)" }} />
       <AbsoluteFill
         style={{
@@ -175,7 +201,7 @@ const Background: React.FC<{ look?: number }> = ({ look = 0 }) => {
 
 // Chapter backgrounds cross-fade over BG_FADE frames at each chapter start
 const BG_FADE = 20;
-const ChapterBackgrounds: React.FC<{ scenes: Scene[] }> = ({ scenes }) => {
+const ChapterBackgrounds: React.FC<{ scenes: Scene[]; cam: number }> = ({ scenes, cam }) => {
   const ranges: { from: number; to: number }[] = [];
   let t = 0;
   scenes.forEach((sc, i) => {
@@ -188,7 +214,7 @@ const ChapterBackgrounds: React.FC<{ scenes: Scene[] }> = ({ scenes }) => {
       {ranges.map((r, k) => (
         <Sequence key={k} from={r.from} durationInFrames={r.to - r.from + (k < ranges.length - 1 ? BG_FADE : 0)}>
           <FadeIn on={k > 0}>
-            <Background look={k} />
+            <Background look={k} cam={cam} />
           </FadeIn>
         </Sequence>
       ))}
@@ -276,31 +302,75 @@ const Sweep: React.FC = () => {
   );
 };
 
-const SceneShell: React.FC<{ scene: Scene; index: number }> = ({ scene, index }) => {
+const CLAMP = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
+
+// A scene lives for frames + OVL: [0, frames) is its own time (voice-locked), and
+// [frames, frames + OVL) is its exit while the next scene enters on top.
+const SceneShell: React.FC<{ scene: Scene; index: number; enterKind: Kind; exitKind: Kind | "end" }> = ({
+  scene,
+  index,
+  enterKind,
+  exitKind,
+}) => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const opacity = interpolate(f, [0, FADE, scene.frames - FADE, scene.frames], [0, 1, 1, 0], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-  });
-  const enter = spring({ frame: f, fps, config: { damping: 200 } });
-  // constant slow camera push-in, alternating drift direction
-  const push = interpolate(f, [0, scene.frames], [1.0, 1.06]);
+  const T = scene.frames;
+  const ein = ease(f / OVL);
+  const eout = ease((f - T) / OVL);
+  const bump = (t: number) => (t > 0 && t < 1 ? Math.sin(Math.PI * t) : 0); // peaks mid-move
+  let x = 0;
+  let y = 0;
+  let scale = 1;
+  let blur = 0;
+  let opacity = 1;
+  if (enterKind === "none") {
+    const enter = spring({ frame: f, fps, config: { damping: 200 } });
+    opacity *= interpolate(f, [0, FADE], [0, 1], CLAMP);
+    blur += interpolate(f, [0, FADE], [10, 0], CLAMP);
+    y += (1 - enter) * 30;
+    scale *= 0.96 + 0.04 * enter;
+  } else if (enterKind === "pan") {
+    x += PAN * (1 - ein);
+    opacity *= interpolate(f, [OVL * 0.35, OVL * 0.9], [0, 1], CLAMP);
+    blur += 5 * bump(f / OVL);
+  } else {
+    scale *= 0.84 + 0.16 * ein;
+    opacity *= interpolate(f, [OVL * 0.35, OVL * 0.9], [0, 1], CLAMP);
+    blur += 9 * (1 - ein);
+  }
+  if (exitKind === "end") {
+    opacity *= interpolate(f, [T - FADE, T], [1, 0], CLAMP);
+  } else if (exitKind === "pan") {
+    x -= PAN * eout;
+    opacity *= interpolate(f, [T, T + OVL * 0.45], [1, 0], CLAMP);
+    blur += 5 * bump((f - T) / OVL);
+  } else if (exitKind === "zoom") {
+    scale *= 1 + 0.28 * eout;
+    opacity *= interpolate(f, [T, T + OVL * 0.45], [1, 0], CLAMP);
+    blur += 9 * eout;
+  }
+  // constant slow camera push-in with alternating drift; keeps going through the exit
+  const push = 1 + 0.06 * (f / T);
   const dir = index % 2 === 0 ? 1 : -1;
-  const drift = interpolate(f, [0, scene.frames], [0, 18 * dir]);
-  const blurIn = interpolate(f, [0, FADE], [10, 0], { extrapolateRight: "clamp" });
+  const drift = 18 * dir * (f / T);
+  const capOpacity = f < T ? interpolate(f, [0, 4], [0, 1], CLAMP) : 0;
   return (
-    <AbsoluteFill style={{ opacity }}>
+    <AbsoluteFill>
       {scene.audio ? <Audio src={staticFile(scene.audio)} /> : null}
       <AbsoluteFill
         style={{
-          transform: `translateX(${drift}px) translateY(${(1 - enter) * 30}px) scale(${push * (0.96 + 0.04 * enter)})`,
-          filter: blurIn > 0.1 ? `blur(${blurIn}px)` : undefined,
+          opacity,
+          transform: `translate(${x + drift}px, ${y}px) scale(${push * scale})`,
+          filter: blur > 0.1 ? `blur(${blur.toFixed(2)}px)` : undefined,
         }}
       >
         <SceneView scene={scene} />
       </AbsoluteFill>
-      {scene.caption ? <Captions text={scene.caption} frames={scene.frames} /> : null}
+      {scene.caption && capOpacity > 0 ? (
+        <AbsoluteFill style={{ opacity: capOpacity * (exitKind === "end" ? opacity : 1) }}>
+          <Captions text={scene.caption} frames={T} />
+        </AbsoluteFill>
+      ) : null}
       {scene.type === "chapter" && index > 0 ? <Sweep /> : null}
     </AbsoluteFill>
   );
@@ -354,7 +424,7 @@ export const Episode: React.FC<{ data: EpisodeData }> = ({ data }) => {
   let start = 0;
   return (
     <AbsoluteFill>
-      <ChapterBackgrounds scenes={data.scenes} />
+      <ChapterBackgrounds scenes={data.scenes} cam={cameraX(data.scenes, f)} />
       {/* Preview audio only: the final render is muted and tools/mix.py builds the
           real soundtrack (ducking, loudness, 48 kHz) from the same timeline. */}
       {data.music ? <Audio src={staticFile(data.music)} volume={0.12} /> : null}
@@ -366,9 +436,15 @@ export const Episode: React.FC<{ data: EpisodeData }> = ({ data }) => {
       {data.scenes.map((s, i) => {
         const from = start;
         start += s.frames;
+        const last = i === data.scenes.length - 1;
         return (
-          <Sequence key={i} from={from} durationInFrames={s.frames}>
-            <SceneShell scene={s} index={i} />
+          <Sequence key={i} from={from} durationInFrames={s.frames + (last ? 0 : OVL)}>
+            <SceneShell
+              scene={s}
+              index={i}
+              enterKind={transitionInto(data.scenes, i)}
+              exitKind={last ? "end" : transitionInto(data.scenes, i + 1)}
+            />
           </Sequence>
         );
       })}
