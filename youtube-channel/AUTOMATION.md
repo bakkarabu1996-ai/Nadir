@@ -166,6 +166,20 @@ mistakes), never by pretending.
    - alignment, spacing and sizes consistent; on-brand colours only
    - nothing looks empty, unfinished or placeholder-like
    - thumbnail readable at 168×94 and in greyscale; one clear focal point
+   **Realism and common sense: a viewer must never wonder whether AI made it.**
+   Read the whole script aloud in your head as a sceptical viewer, then check:
+   - every statement is true, makes sense and agrees with the rest of the video
+     (numbers, dates, "yesterday/last week", counts add up across scenes)
+   - nothing a real creator wouldn't say or show: no generic filler, no stock
+     AI phrasing (qa_visual.py fails the common ones), no over-polished
+     corporate tone; specific details, real decisions, plain words
+   - the picture matches the words at every moment (a "dashboard" line shows the
+     dashboard, a "one view" line shows the 1)
+   - listen to the hook and 3 random 20 s stretches of the final mix: names,
+     numbers and acronyms pronounced right, no robotic rhythm, no odd pauses or
+     clipped words; fix pronunciations with misaki `[word](/IPA/)` and rebuild
+   - visuals vary like an edited video, not a template: no two consecutive scenes
+     with the same layout, sizes and positions
    Write any problem down, fix the storyboard or studio code, rebuild, re-run
    qa_visual.py and look again. Repeat until a full pass finds nothing. If it
    can't be made clean, **don't upload**: explain in the final message.

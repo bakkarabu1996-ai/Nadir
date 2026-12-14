@@ -230,6 +230,49 @@ def check_stills(qa_dir):
     return fails
 
 
+# Phrases viewers recognise as AI-written. Fail on any (whole-word, case-insensitive).
+AI_TELLS = [
+    "delve", "dive in", "dive into", "let's dive", "deep dive", "game-changer", "game changer", "unlock", "unleash",
+    "in today's video", "in this video we", "buckle up", "without further ado", "in the ever-evolving", "ever-changing landscape",
+    "landscape of", "realm of", "tapestry", "testament to", "navigate the", "harness the power", "elevate your",
+    "supercharge", "seamless", "revolutionize", "revolutionise", "cutting-edge", "a myriad of", "plethora", "furthermore",
+    "moreover", "in conclusion", "it's important to note", "it is important to note", "at the end of the day",
+    "the secret sauce", "level up", "hidden gem", "embark", "journey of", "smash that like", "stay tuned",
+]
+import re as _re
+
+
+def check_script(board):
+    """AI-tell and realism scan of the narration. Fails on stock AI phrasing and robotic rhythm."""
+    fails, warns = [], []
+    lines = [(i, s.get("narration", "")) for i, s in enumerate(board["scenes"]) if s.get("narration")]
+    text = " ".join(t for _, t in lines)
+    low = text.lower()
+    for p in AI_TELLS:
+        if _re.search(r"(?<![a-z])" + _re.escape(p) + r"(?![a-z])", low):
+            where = [i for i, t in lines if p in t.lower()]
+            fails.append(f"AI-sounding phrase '{p}' in scene(s) {where}: rewrite in plain spoken words")
+    if text.count("—") + text.count(" - ") > max(3, len(text.split()) // 250):
+        fails.append(f"{text.count('—')} em dashes in narration: people don't talk in dashes; use full stops")
+    nx = len(_re.findall(r"\b(?:it's|it is|this is|that's) not (?:just )?[^.,;]{1,40}[,;—-]+ (?:it's|it is|this is|that's)\b", low))
+    if nx > 1:
+        fails.append(f"'it's not X, it's Y' construction used {nx} times (max 1): a classic AI tell")
+    sents = [s for s in _re.split(r"(?<=[.!?])\s+", text) if len(s.split()) > 0]
+    if len(sents) >= 20:
+        lens = [len(s.split()) for s in sents]
+        mean = sum(lens) / len(lens)
+        sd = (sum((l - mean) ** 2 for l in lens) / len(lens)) ** 0.5
+        if sd < 4:
+            fails.append(f"sentence lengths too uniform (sd {sd:.1f} words; need >= 4): vary short and long like real speech")
+        if max(lens) > 30:
+            warns.append(f"longest sentence is {max(lens)} words: hard to follow when spoken")
+    # rule-of-three lists everywhere ("fast, simple, and powerful")
+    triads = len(_re.findall(r"\b\w+, \w+,? and \w+\b", low))
+    if sents and triads / len(sents) > 0.12:
+        fails.append(f"{triads} 'A, B and C' triplets: too formulaic, break the pattern")
+    return fails, warns
+
+
 def contact_sheets(qa_dir, shots, per=12, cols=3):
     files = sorted(qa_dir.glob("scene-*.png"))
     try:
@@ -276,6 +319,9 @@ def main(board_path, out_dir):
     qa_dir.mkdir(parents=True, exist_ok=True)
 
     fails, warns, stats = check_board(board, scenes)
+    f2, w2 = check_script(board)
+    fails += f2
+    warns += w2
     sheets = []
     if scenes and "--no-render" not in sys.argv:
         for old in qa_dir.glob("*.png"):
