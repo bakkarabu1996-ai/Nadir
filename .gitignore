@@ -1,0 +1,4 @@
+*.pyc
+__pycache__/
+youtube-channel/out/
+youtube-channel/out-*/

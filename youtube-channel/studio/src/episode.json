@@ -1,0 +1,231 @@
+{
+ "fps": 30,
+ "music": "music.wav",
+ "scenes": [
+  {
+   "type": "screen",
+   "section": "Day one",
+   "image": "screens/ep01-studio-dashboard.jpg",
+   "aspect": 2.263,
+   "focus": [
+    0.365,
+    0.24,
+    0.2,
+    0.1
+   ],
+   "label": "My real dashboard",
+   "audio": "vo/000.wav",
+   "caption": "This is my real YouTube dashboard. Zero subscribers. No views. No secret audience waiting somewhere.",
+   "frames": 247
+  },
+  {
+   "type": "punch",
+   "text": "Starting from zero",
+   "image": "screens/ep01-studio-dashboard.jpg",
+   "audio": "vo/001.wav",
+   "caption": "And I'm going to grow it in public.",
+   "frames": 85
+  },
+  {
+   "type": "statement",
+   "text": "Most growth advice comes from the top of the hill.",
+   "highlight": [
+    "top",
+    "hill"
+   ],
+   "audio": "vo/002.wav",
+   "caption": "Almost every video about growing on YouTube is made by someone who already grew. From the top of the hill, the path always looks obvious.",
+   "frames": 277
+  },
+  {
+   "type": "statement",
+   "text": "This is the view from the bottom.",
+   "highlight": [
+    "bottom"
+   ],
+   "audio": "vo/003.wav",
+   "caption": "I want to show you the path from the bottom. Day by day. Number by number.",
+   "frames": 161
+  },
+  {
+   "type": "screen",
+   "image": "screens/ep01-channel-page.jpg",
+   "aspect": 2.263,
+   "focus": [
+    0.22,
+    0.06,
+    0.68,
+    0.44
+   ],
+   "label": "Day 1",
+   "audio": "vo/004.wav",
+   "caption": "Welcome to Hushwork. Faceless YouTube, minus the hype.",
+   "frames": 128
+  },
+  {
+   "type": "list",
+   "section": "Why faceless, why now",
+   "heading": "Why people go faceless",
+   "items": [
+    "Don't want to be on camera",
+    "A job that wouldn't love it",
+    "Let the work speak"
+   ],
+   "audio": "vo/005.wav",
+   "caption": "Let's be honest about why faceless channels are attractive. Some people don't want to be on camera. Some have jobs that wouldn't love them being on camera. Some just prefer to let the work speak.",
+   "frames": 371
+  },
+  {
+   "type": "flow",
+   "heading": "What AI can help with now",
+   "steps": [
+    "Research",
+    "Script",
+    "Voice",
+    "Visuals"
+   ],
+   "audio": "vo/006.wav",
+   "caption": "And the tools have changed. Research, scripting help, voiceovers and visuals can all be assisted by AI now.",
+   "frames": 241
+  },
+  {
+   "type": "punch",
+   "text": "Easier for everyone",
+   "audio": "vo/007.wav",
+   "caption": "But here's what the hype videos leave out. Because it's easier, more people are doing it. And YouTube has become much better at telling the difference between a channel built for viewers, and a channel built to farm views.",
+   "frames": 409
+  },
+  {
+   "type": "statement",
+   "text": "Can you make one people actually want to watch?",
+   "highlight": [
+    "want",
+    "watch"
+   ],
+   "audio": "vo/008.wav",
+   "caption": "So the question isn't, can you make a faceless channel. Anyone can. The question is: can you make one that people actually want to watch? That's what we're going to find out.",
+   "frames": 344
+  },
+  {
+   "type": "list",
+   "section": "The three rules",
+   "heading": "Three rules for this channel",
+   "items": [
+    "Real numbers only",
+    "Nothing I wouldn't watch myself",
+    "Calm over loud"
+   ],
+   "audio": "vo/009.wav",
+   "caption": "Before we start, I'm setting three rules for myself. Hold me to them.",
+   "frames": 151
+  },
+  {
+   "type": "statement",
+   "text": "Rule one: real numbers only.",
+   "highlight": [
+    "real",
+    "numbers"
+   ],
+   "audio": "vo/010.wav",
+   "caption": "Rule one. Real numbers only. When I show you views, subscribers, or money, it'll come from the actual dashboard. If a video flops, you'll see it flop.",
+   "frames": 322
+  },
+  {
+   "type": "statement",
+   "text": "Rule two: AI can help. It doesn't replace thinking.",
+   "highlight": [
+    "thinking"
+   ],
+   "audio": "vo/011.wav",
+   "caption": "Rule two. Nothing I wouldn't watch myself. AI can help me, but it doesn't get to replace thinking. Every script is written for a person, not for an algorithm.",
+   "frames": 330
+  },
+  {
+   "type": "statement",
+   "text": "Rule three: calm over loud.",
+   "highlight": [
+    "calm"
+   ],
+   "audio": "vo/012.wav",
+   "caption": "Rule three. Calm over loud. No red arrows. No shocked faces. Just clear explanations at a pace you can actually follow.",
+   "frames": 277
+  },
+  {
+   "type": "flow",
+   "section": "What we're building",
+   "heading": "The plan",
+   "steps": [
+    "Pick a niche",
+    "Choose a format",
+    "Make 10 videos"
+   ],
+   "audio": "vo/013.wav",
+   "caption": "So what am I actually building? This channel, where I'll teach what I learn. And alongside it, a separate faceless channel that I'll use as the experiment.",
+   "frames": 308
+  },
+  {
+   "type": "list",
+   "heading": "How we'll pick the niche",
+   "items": [
+    "What people already search for",
+    "How many channels serve them",
+    "Whether it's worth the effort"
+   ],
+   "audio": "vo/014.wav",
+   "caption": "The niche gets decided in the next video, with a simple method you can copy. We'll look at what people are already searching for, how many channels are serving them, and whether the videos in that niche are worth the effort.",
+   "frames": 403
+  },
+  {
+   "type": "number",
+   "value": 10,
+   "label": "videos before judging anything",
+   "audio": "vo/015.wav",
+   "caption": "Then we commit to ten videos. Not one. Not three. Ten.",
+   "frames": 139
+  },
+  {
+   "type": "punch",
+   "text": "Don't quit early",
+   "audio": "vo/016.wav",
+   "caption": "Why ten? Because the most common way a new channel dies isn't bad videos. It's quitting before YouTube has enough information to know who your videos are for.",
+   "frames": 323
+  },
+  {
+   "type": "calendar",
+   "section": "How to follow along",
+   "heading": "New videos every week",
+   "days": [
+    "Tue",
+    "Fri"
+   ],
+   "audio": "vo/017.wav",
+   "caption": "New videos come out every Tuesday and Friday. And at the end of every month, I'll post an honest update. Views, watch time, subscribers, what worked, and what I'd do differently.",
+   "frames": 369
+  },
+  {
+   "type": "statement",
+   "text": "Starting your own? Comment your niche and your subscriber count.",
+   "highlight": [
+    "niche",
+    "count"
+   ],
+   "audio": "vo/018.wav",
+   "caption": "If you're starting your own channel, leave a comment with your niche and your subscriber count. Even if it's zero. Especially if it's zero. In three months, we'll look back at those comments together.",
+   "frames": 375
+  },
+  {
+   "type": "outro",
+   "text": "This is day one.",
+   "sub": "Follow along",
+   "audio": "vo/019.wav",
+   "caption": "This is day one. Let's see where it goes.",
+   "frames": 128
+  }
+ ],
+ "thumbnail": {
+  "big": "0",
+  "small": "subscribers. Day 1.",
+  "tag": "Building in public",
+  "image": "screens/ep01-studio-dashboard.jpg"
+ }
+}

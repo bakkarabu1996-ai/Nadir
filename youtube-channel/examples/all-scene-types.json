@@ -1,0 +1,190 @@
+{
+ "title": "QA test",
+ "scenes": [
+  {
+   "type": "chapter",
+   "number": 1,
+   "title": "Starting from zero",
+   "section": "The numbers"
+  },
+  {
+   "type": "stats",
+   "heading": "Day two, real numbers",
+   "stats": [
+    {
+     "value": 0,
+     "label": "subscribers"
+    },
+    {
+     "value": 0,
+     "label": "videos live"
+    }
+   ],
+   "source": "Hushwork YouTube Studio, 13 Dec 2026"
+  },
+  {
+   "type": "number",
+   "value": 1,
+   "label": "day since the channel was made",
+   "source": "Hushwork channel setup, 12 Dec 2026"
+  },
+  {
+   "type": "punch",
+   "text": "No audience. Yet."
+  },
+  {
+   "type": "chapter",
+   "number": 2,
+   "title": "What the top channels do",
+   "section": "What works"
+  },
+  {
+   "type": "bars",
+   "heading": "Seconds per new look (first minute)",
+   "bars": [
+    {
+     "label": "Kurzgesagt",
+     "value": 5.5
+    },
+    {
+     "label": "MagnatesMedia",
+     "value": 4.6
+    },
+    {
+     "label": "E'Calm",
+     "value": 4.0
+    },
+    {
+     "label": "Sunny V2",
+     "value": 1.7
+    }
+   ],
+   "unit": "s",
+   "highlight": 3,
+   "source": "Hushwork frame study, Dec 2026 (Sunny V2 approx.)",
+   "stamp": {
+    "text": "Fastest",
+    "pos": [
+     1180,
+     712
+    ]
+   }
+  },
+  {
+   "type": "screen",
+   "mode": "document",
+   "url": "github.com \u00b7 pacing_measurements.md",
+   "image": "screens/proto-pacing-table.jpg",
+   "focus": [
+    0.033,
+    0.675,
+    0.635,
+    0.06
+   ]
+  },
+  {
+   "type": "compare",
+   "heading": "Text slides vs real proof",
+   "left": {
+    "title": "Text slides",
+    "items": [
+     "Words on a dark screen",
+     "One look the whole time"
+    ]
+   },
+   "right": {
+    "title": "Top channels",
+    "items": [
+     "Real numbers on screen",
+     "A new look every few seconds"
+    ]
+   },
+   "winner": "right"
+  },
+  {
+   "type": "statement",
+   "text": "So every number now goes on screen.",
+   "highlight": [
+    "number",
+    "screen"
+   ],
+   "strike": "Words on a slide"
+  },
+  {
+   "type": "chapter",
+   "number": 3,
+   "title": "The bar to beat",
+   "section": "The bar"
+  },
+  {
+   "type": "waffle",
+   "heading": "New look in under 5 seconds",
+   "source": "Hushwork frame study, Dec 2026",
+   "total": 5,
+   "filled": 4,
+   "label": "channels measured",
+   "counter": {
+    "label": "Benchmark",
+    "n": 1,
+    "of": 3
+   }
+  },
+  {
+   "type": "progress",
+   "heading": "E'Calm's first minute",
+   "source": "Hushwork frame study, Dec 2026",
+   "value": 64,
+   "max": 100,
+   "suffix": "%",
+   "label": "of the time, the picture barely moves",
+   "counter": {
+    "label": "Benchmark",
+    "n": 2,
+    "of": 3
+   }
+  },
+  {
+   "type": "timeline",
+   "heading": "Kurzgesagt's first minute",
+   "points": [
+    {
+     "when": "0\u201322 s",
+     "what": "One long camera move"
+    },
+    {
+     "when": "32.6 s",
+     "what": "6 cuts in 5 seconds"
+    },
+    {
+     "when": "60 s",
+     "what": "10 hard cuts in total"
+    }
+   ],
+   "highlight": 1,
+   "source": "Hushwork frame study, Dec 2026",
+   "counter": {
+    "label": "Benchmark",
+    "n": 3,
+    "of": 3
+   }
+  },
+  {
+   "type": "calendar",
+   "heading": "New videos every week",
+   "days": [
+    "Tue",
+    "Fri"
+   ]
+  },
+  {
+   "type": "outro",
+   "text": "Follow the numbers",
+   "sub": "Subscribe to see where they go"
+  }
+ ],
+ "thumbnail": {
+  "big": "0",
+  "small": "subscribers. Day 2.",
+  "tag": "Building in public"
+ }
+}
